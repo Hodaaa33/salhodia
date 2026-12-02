@@ -5,18 +5,12 @@ import { useStore } from "../context/StoreContext.jsx";
 // "Ordonnance" button — fixed at bottom-right while scrolling.
 // The chosen file is attached to the next order.
 export default function PrescriptionButton() {
-  const { prescription, setPrescription, showToast } = useStore();
+  const { prescription, setPrescription, acceptPrescription, showToast } = useStore();
 
   const onPick = (e) => {
     const file = e.target.files?.[0];
     e.target.value = ""; // allows picking the same file again later
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      showToast("File is too big (max 10 MB)");
-      return;
-    }
-    setPrescription(file);
-    showToast(`Prescription added: ${file.name}`);
+    acceptPrescription(file); // same checks as every other upload button
   };
 
   return (

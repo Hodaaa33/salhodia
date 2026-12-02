@@ -59,10 +59,44 @@ export function StoreProvider({ children }) {
     setToast(null);
   };
 
+  // ---- Prescription (ordonnance) ----
+  // Keep the chosen file (photo or PDF, max 10 MB). Returns true if accepted.
+  const acceptPrescription = (chosen) => {
+    if (!chosen) return false;
+    if (chosen.size > 10 * 1024 * 1024) {
+      showToast("File is too big (max 10 MB)");
+      return false;
+    }
+    setPrescription(chosen);
+    showToast(`Prescription added: ${chosen.name}`);
+    return true;
+  };
+
+  // Opens the "choose a file" window. afterPick runs once a file is accepted
+  // (used to add the medicine to the cart right after uploading).
+  const pickPrescription = (afterPick) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*,.pdf";
+    input.onchange = () => {
+      const chosen = input.files?.[0];
+      if (acceptPrescription(chosen) && afterPick) afterPick(chosen);
+    };
+    input.click();
+  };
+
   // ---- Cart ----
   // Add to the cart (qty packs). Medicines with a limit can't go over it.
   // Returns how many were really added (0 if the limit is already reached).
-  const addToCart = (product, qty = 1) => {
+  const addToCart = (product, qty = 1, options = {}) => {
+    // Prescription medicines need the ordonnance first
+    if (product.requiresPrescription && !prescription && !options.prescriptionJustAdded) {
+      showToast("This medicine needs a prescription — please upload your ordonnance first", {
+        label: "Upload",
+        onClick: () => pickPrescription(() => addToCart(product, qty, { prescriptionJustAdded: true })),
+      });
+      return 0;
+    }
     const limit = limitFor(product.id);
     const inCart = cart.find((i) => i.id === product.id)?.qty || 0;
     const canAdd = limit ? Math.max(0, Math.min(qty, limit - inCart)) : qty;
@@ -70,10 +104,13 @@ export function StoreProvider({ children }) {
       showToast(limitMessage(limit));
       return 0;
     }
+    // (the limit is checked again here, on the very latest cart, so even
+    //  two very fast clicks can never go over it)
+    const capped = (n) => (limit ? Math.min(n, limit) : n);
     setCart((items) => {
       const existing = items.find((i) => i.id === product.id);
       if (existing) {
-        return items.map((i) => (i.id === product.id ? { ...i, qty: i.qty + canAdd } : i));
+        return items.map((i) => (i.id === product.id ? { ...i, qty: capped(i.qty + canAdd) } : i));
       }
       return [
         ...items,
@@ -216,6 +253,8 @@ export function StoreProvider({ children }) {
     toggleCurrency,
     prescription,
     setPrescription,
+    acceptPrescription,
+    pickPrescription,
     toast,
     showToast,
     hideToast,

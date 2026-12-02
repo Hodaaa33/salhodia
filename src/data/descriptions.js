@@ -46,7 +46,7 @@ const BY_CATEGORY = {
 const MEDICINE_ADVICE =
   "Read the leaflet before use and follow the dose on the pack. Ask our pharmacist if you are pregnant, breastfeeding, taking other medicines or have a medical condition.";
 const PRESCRIPTION_NOTE =
-  "Prescription medicine: you will need to upload your doctor's prescription (ordonnance) at checkout.";
+  "Prescription medicine: upload your doctor's prescription (ordonnance) before adding it to your cart. Our pharmacist checks it before delivery.";
 const BUNDLE_NOTE = "Special offer bundle — while stocks last.";
 
 /**
