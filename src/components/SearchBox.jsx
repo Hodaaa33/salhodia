@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronRight, Search } from "lucide-react";
+import { Check, ChevronRight, FileUp, Search } from "lucide-react";
+import { useStore } from "../context/StoreContext.jsx";
 import { getSuggestions } from "../services/api.js";
 import { navigate } from "../utils/router.js";
 import Price from "./Price.jsx";
@@ -42,6 +43,7 @@ export default function SearchBox({ query, onSearch }) {
   const [active, setActive] = useState(-1); // which line is highlighted by the keyboard
   const [data, setData] = useState(null);
   const boxRef = useRef(null);
+  const { prescription, pickPrescription, setRxPanelOpen } = useStore();
 
   // Ask for predictions a moment after the customer stops typing
   useEffect(() => {
@@ -159,6 +161,22 @@ export default function SearchBox({ query, onSearch }) {
           aria-controls="search-suggestions"
           autoComplete="off"
         />
+        {/* Search by prescription: upload the ordonnance, then the panel
+            with the medicines that need a prescription opens */}
+        <button
+          type="button"
+          className={`rx-search-btn ${prescription ? "has-rx" : ""}`}
+          aria-label={prescription ? "My prescription" : "Search by prescription"}
+          data-tip={prescription ? "My prescription" : "Search by prescription"}
+          onClick={() => (prescription ? setRxPanelOpen(true) : pickPrescription(() => setRxPanelOpen(true)))}
+        >
+          <FileUp size={18} />
+          {prescription && (
+            <span className="rx-search-dot" aria-hidden="true">
+              <Check size={10} strokeWidth={3} />
+            </span>
+          )}
+        </button>
         {/* Icon only — the name appears when the mouse is over it (data-tip) */}
         <button type="submit" aria-label="Search" data-tip="Search">
           <Search size={18} />

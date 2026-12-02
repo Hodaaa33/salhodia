@@ -12,7 +12,6 @@ import AuthModal from "./components/AuthModal.jsx";
 import NotifyModal from "./components/NotifyModal.jsx";
 import PrescriptionPrompt from "./components/PrescriptionPrompt.jsx";
 import PrescriptionPanel from "./components/PrescriptionPanel.jsx";
-import PrescriptionButton from "./components/PrescriptionButton.jsx";
 import CategoryPage from "./pages/CategoryPage.jsx";
 import ProductPage from "./pages/ProductPage.jsx";
 
@@ -130,7 +129,6 @@ export default function App() {
 
       <Footer />
 
-      <PrescriptionButton />
       <CartDrawer />
       <AuthModal />
       <NotifyModal />

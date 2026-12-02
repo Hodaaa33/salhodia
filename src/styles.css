@@ -3701,3 +3701,32 @@ label:focus-within {
     max-width: calc(100vw - 80px);
   }
 }
+
+/* ---- "Search by prescription" icon, next to the search icon ---- */
+.search-pill button.rx-search-btn {
+  background: #fff;
+  color: var(--green-700);
+  border: 1.5px solid var(--green-700);
+}
+
+.search-pill button.rx-search-btn:hover {
+  background: var(--green-50);
+}
+
+.search-pill button.rx-search-btn.has-rx {
+  background: var(--green-50);
+}
+
+.rx-search-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--green-700);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #fff;
+}
