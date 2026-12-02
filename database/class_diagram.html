@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Salhodia - Database Class Diagram</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 32px; background: #f5fbf8; color: #0f2a24; }
+  h1 { margin: 0 0 4px; color: #063d33; }
+  p { margin: 0 0 24px; color: #5b6f69; }
+  .card { background: #fff; border: 1px solid #dbe8e3; border-radius: 16px; padding: 24px; overflow-x: auto; }
+</style>
+</head>
+<body>
+  <h1>Salhodia Online Pharmacy &mdash; Database Classes</h1>
+  <p>11 classes (PostgreSQL tables) and how they are linked. PK = unique id, FK = link to another class.</p>
+  <div class="card">
+    <pre class="mermaid">
+classDiagram
+    direction LR
+
+    class StoreSettings {
+        +int id  PK
+        +string name
+        +string phone
+        +string email
+        +string address
+        +string default_currency
+        +int lbp_per_usd
+        +decimal delivery_fee_usd
+    }
+
+    class Category {
+        +string category_id  PK
+        +string name
+        +string icon
+        +string menu_place
+        +string description
+    }
+
+    class Subcategory {
+        +string subcategory_id  PK
+        +string category_id  FK
+        +string name
+        +string icon
+        +string keywords
+    }
+
+    class Brand {
+        +string brand_id  PK
+        +string name
+        +string tagline
+        +string logo_path
+    }
+
+    class Product {
+        +string product_id  PK
+        +string name
+        +string category_id  FK
+        +string subcategory_id  FK
+        +string brand_id  FK
+        +decimal price_usd
+        +decimal old_price_usd
+        +bool in_stock
+        +bool requires_prescription
+        +int max_per_order
+        +int best_seller_rank
+        +string image_path
+        +string description
+    }
+
+    class HeroSlide {
+        +string slide_id  PK
+        +string title_top
+        +string title_bottom
+        +string promo_code
+        +string image_path
+        +string bg_color
+        +string go_to_type
+        +string go_to_value
+        +int sort_order
+    }
+
+    class Testimonial {
+        +string testimonial_id  PK
+        +string customer_name
+        +int rating
+        +string review_text
+    }
+
+    class Customer {
+        +int customer_id  PK
+        +string full_name
+        +string email
+        +string phone
+        +string password_hash
+        +datetime created_at
+    }
+
+    class Order {
+        +string order_id  PK
+        +int customer_id  FK
+        +string full_name
+        +string phone
+        +string address
+        +string payment_method
+        +decimal total_usd
+        +string prescription_file
+        +string status
+        +datetime created_at
+    }
+
+    class OrderItem {
+        +int order_item_id  PK
+        +string order_id  FK
+        +string product_id  FK
+        +string product_name
+        +int quantity
+        +decimal unit_price_usd
+    }
+
+    class StockAlert {
+        +int alert_id  PK
+        +string product_id  FK
+        +string email
+        +datetime created_at
+        +datetime notified_at
+    }
+
+    Category "1" --> "0..*" Product : contains
+    Category "1" --> "0..*" Subcategory : is split into
+    Subcategory "0..1" --> "0..*" Product : groups
+    Brand "0..1" --> "0..*" Product : makes
+    Customer "0..1" --> "0..*" Order : places
+    Order "1" *-- "1..*" OrderItem : is made of
+    Product "1" --> "0..*" OrderItem : appears in
+    Product "1" --> "0..*" StockAlert : waited for by
+    </pre>
+  </div>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      themeVariables: {
+        primaryColor: "#eef9f4", primaryBorderColor: "#0a7a5f", primaryTextColor: "#063d33",
+        lineColor: "#0a7a5f", fontFamily: "Segoe UI, Arial, sans-serif"
+      }
+    });
+  </script>
+</body>
+</html>

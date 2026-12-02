@@ -1,0 +1,356 @@
+import React, { useEffect, useState } from "react";
+import { Bell, BellRing, CircleCheck, FileText, Minus, Plus, Trash2, X } from "lucide-react";
+import { products } from "../data/products.js";
+import { useStore } from "../context/StoreContext.jsx";
+import { placeOrder } from "../services/api.js";
+import { site } from "../data/site.js";
+import Price from "./Price.jsx";
+import ProductImage from "./ProductImage.jsx";
+
+// Side panel that slides in from the right.
+// Shows the Cart (with checkout) or the "Notify Me" list.
+export default function CartDrawer() {
+  const store = useStore();
+  const { drawer, setDrawer } = store;
+  const [step, setStep] = useState("items"); // "items" | "checkout" | "done"
+  const [placedOrder, setPlacedOrder] = useState(null);
+  const [error, setError] = useState("");
+
+  // Every time the panel opens, start at the item list
+  useEffect(() => {
+    if (drawer) {
+      setStep("items");
+      setError("");
+    }
+  }, [drawer]);
+
+  // Close with the Escape key
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e) => e.key === "Escape" && setDrawer(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawer, setDrawer]);
+
+  if (!drawer) return null;
+
+  return (
+    <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setDrawer(null)}>
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={drawer === "cart" ? "Cart" : "Notify Me"}>
+        <div className="drawer-head">
+          <h3>
+            {drawer === "wishlist" ? "Notify Me" : step === "checkout" ? "Checkout" : step === "done" ? "Thank you!" : "Your cart"}
+          </h3>
+          <button type="button" className="modal-close static" aria-label="Close" onClick={() => setDrawer(null)}>
+            <X size={18} />
+          </button>
+        </div>
+
+        {drawer === "wishlist" && <WishlistBody />}
+        {drawer === "cart" && step === "items" && <CartItems onCheckout={() => setStep("checkout")} />}
+        {drawer === "cart" && step === "checkout" && (
+          <CheckoutForm
+            error={error}
+            setError={setError}
+            onBack={() => setStep("items")}
+            onDone={(order) => {
+              setPlacedOrder(order);
+              setStep("done");
+            }}
+          />
+        )}
+        {drawer === "cart" && step === "done" && placedOrder && (
+          <div className="drawer-body done-box">
+            <CircleCheck size={56} className="done-icon" />
+            <h4>Order {placedOrder.id} received</h4>
+            <p>
+              Our pharmacist will call you on <strong>{placedOrder.customer.phone}</strong> to confirm
+              your order before delivery.
+            </p>
+            <button type="button" className="btn-primary" onClick={() => setDrawer(null)}>
+              Continue shopping
+            </button>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+function CartItems({ onCheckout }) {
+  const { cart, changeQty, removeFromCart, cartTotalUsd, setDrawer, limitFor } = useStore();
+
+  // Rule 1 — clarity: an empty cart says what to do next
+  if (cart.length === 0) {
+    return (
+      <div className="drawer-body empty-state">
+        <p>
+          <strong>Your cart is empty.</strong>
+          <br />
+          Browse our best-selling medicines or search for a product.
+        </p>
+        <button
+          type="button"
+          className="btn-primary inline"
+          onClick={() => {
+            setDrawer(null);
+            window.location.hash = "#/category/medicine";
+          }}
+        >
+          Start shopping
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="drawer-body">
+        {cart.map((item) => (
+          <div className="line-item" key={item.id}>
+            <ProductImage product={item} className="line-img" />
+            <div className="line-info">
+              <strong>{item.name}</strong>
+              {item.requiresPrescription && <span className="badge-rx">Prescription needed</span>}
+              <Price usd={item.priceUsd} className="line-price" />
+              <div className="qty-row">
+                <div className="qty-box">
+                  <button type="button" aria-label="Less" onClick={() => changeQty(item.id, -1)}>
+                    <Minus size={14} />
+                  </button>
+                  <span>{item.qty}</span>
+                  <button
+                    type="button"
+                    aria-label="More"
+                    disabled={Boolean(limitFor(item.id)) && item.qty >= limitFor(item.id)}
+                    onClick={() => changeQty(item.id, 1)}
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
+                {/* Rule 1 — say the limit plainly, right where the quantity is */}
+                {limitFor(item.id) && <span className="limit-note">Max {limitFor(item.id)} per order</span>}
+              </div>
+            </div>
+            <button type="button" className="line-remove" aria-label="Remove" onClick={() => removeFromCart(item.id)}>
+              <Trash2 size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="drawer-foot">
+        <Totals subtotal={cartTotalUsd} />
+        <button type="button" className="btn-primary" onClick={onCheckout}>
+          Checkout
+        </button>
+      </div>
+    </>
+  );
+}
+
+function Totals({ subtotal }) {
+  return (
+    <div className="totals">
+      <div>
+        <span>Subtotal</span>
+        <Price usd={subtotal} />
+      </div>
+      <div>
+        <span>Delivery</span>
+        {site.deliveryFeeUsd > 0 ? <Price usd={site.deliveryFeeUsd} /> : <span className="free">Free</span>}
+      </div>
+      <div className="grand">
+        <span>Total</span>
+        <Price usd={subtotal + site.deliveryFeeUsd} />
+      </div>
+    </div>
+  );
+}
+
+function CheckoutForm({ onBack, onDone, error, setError }) {
+  const { cart, cartTotalUsd, currency, prescription, clearCart, setPrescription } = useStore();
+  const [busy, setBusy] = useState(false);
+  const needsRx = cart.some((i) => i.requiresPrescription);
+
+  // Rule 5 — sensible defaults: fill in the details from the last order
+  // (saved only in this browser) so customers don't type them again.
+  const saved = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("salhodia_customer")) || null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (needsRx && !prescription) {
+      setError("Some items need a prescription. Please upload your ordonnance (photo or PDF) above.");
+      return;
+    }
+    const form = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
+    try {
+      const order = await placeOrder({
+        customer: {
+          fullName: form.fullName.trim(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+          notes: form.notes.trim(),
+        },
+        items: cart.map((i) => ({ productId: i.id, name: i.name, qty: i.qty, priceUsd: i.priceUsd })),
+        subtotalUsd: cartTotalUsd,
+        deliveryFeeUsd: site.deliveryFeeUsd,
+        totalUsd: cartTotalUsd + site.deliveryFeeUsd,
+        currencyShown: currency,
+        paymentMethod: form.payment,
+        prescriptionFileName: prescription?.name || null,
+      });
+      localStorage.setItem(
+        "salhodia_customer",
+        JSON.stringify({ fullName: form.fullName.trim(), phone: form.phone.trim(), address: form.address.trim() })
+      );
+      clearCart();
+      setPrescription(null);
+      onDone(order);
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="form drawer-form" onSubmit={onSubmit}>
+      <div className="drawer-body">
+        {saved && <p className="form-hint">We filled in your details from your last order — change anything you need.</p>}
+        <label>
+          Full name
+          <input name="fullName" required autoComplete="name" defaultValue={saved?.fullName || ""} />
+        </label>
+        <label>
+          Phone number
+          <input name="phone" type="tel" required pattern="[0-9+ ]{7,15}" placeholder="+961 70 123 456" autoComplete="tel" defaultValue={saved?.phone || ""} />
+        </label>
+        <label>
+          Delivery address
+          <textarea name="address" required rows={2} placeholder="City, street, building, floor" autoComplete="street-address" defaultValue={saved?.address || ""} />
+        </label>
+        <label>
+          Notes (optional)
+          <textarea name="notes" rows={2} />
+        </label>
+
+        <fieldset className="pay-options">
+          <legend>Payment</legend>
+          <label className="radio">
+            <input type="radio" name="payment" value="cash" defaultChecked /> Cash on delivery
+          </label>
+          <label className="radio">
+            <input type="radio" name="payment" value="card" /> Card on delivery
+          </label>
+        </fieldset>
+
+        {needsRx && (
+          <div className={`rx-note ${prescription ? "ok" : ""}`}>
+            <FileText size={16} />
+            <span className="rx-note-text">
+              {prescription ? `Prescription attached: ${prescription.name}` : "Prescription needed for some items"}
+            </span>
+            <label className="btn-small rx-upload">
+              {prescription ? "Change" : "Upload"}
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  setPrescription(file);
+                  setError("");
+                }}
+              />
+            </label>
+          </div>
+        )}
+
+        {error && <p className="form-note">{error}</p>}
+      </div>
+
+      <div className="drawer-foot">
+        <Totals subtotal={cartTotalUsd} />
+        <div className="btn-row">
+          <button type="button" className="btn-ghost" onClick={onBack}>
+            Back
+          </button>
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? "Placing your order…" : "Place order"}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function WishlistBody() {
+  const { wishlist, removeFromWishlist, addToCart, setNotifyProduct } = useStore();
+
+  if (wishlist.length === 0) {
+    return (
+      <div className="drawer-body empty-state">
+        <p>
+          Nothing here yet. When a medicine is out of stock, tap <strong>Notify me</strong> and
+          we'll email you as soon as it's available.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="drawer-body">
+      {wishlist.map((saved) => {
+        // Always use today's stock and price, not the ones from when it was saved
+        const live = products.find((p) => p.id === saved.id);
+        const item = live ? { ...saved, ...live } : saved;
+        const inStock = Boolean(live?.inStock);
+
+        return (
+          <div className="line-item" key={item.id}>
+            <ProductImage product={item} className="line-img" />
+            <div className="line-info">
+              <strong>{item.name}</strong>
+              <Price usd={item.priceUsd} className="line-price" />
+
+              {inStock ? (
+                <>
+                  {saved.notifyEmail && <span className="back-badge">Back in stock!</span>}
+                  <button type="button" className="btn-small" onClick={() => addToCart(item)}>
+                    Add to cart
+                  </button>
+                </>
+              ) : saved.notifyEmail ? (
+                <span className="alert-note">
+                  <BellRing size={14} /> We'll email {saved.notifyEmail}
+                </span>
+              ) : (
+                <button type="button" className="btn-small" onClick={() => setNotifyProduct(item)}>
+                  <Bell size={12} /> Notify me
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="line-remove"
+              aria-label="Remove"
+              onClick={() => removeFromWishlist(item.id)}
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

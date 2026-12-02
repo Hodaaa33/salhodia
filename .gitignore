@@ -1,0 +1,4 @@
+# never share or upload the database password
+database/.env
+node_modules
+dist
