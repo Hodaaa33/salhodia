@@ -3,6 +3,13 @@ import { useEscape } from "../utils/useEscape.js";
 import { X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { register, signIn } from "../services/api.js";
+import { FieldError, useFormCheck } from "../utils/formCheck.jsx";
+
+const AUTH_MESSAGES = {
+  fullName: "Please write your full name.",
+  email: { empty: "Please write your email.", wrong: "This email doesn't look right. Example: name@example.com" },
+  password: { empty: "Please write your password.", wrong: "Your password needs at least 8 characters." },
+};
 
 // Sign in / Register window.
 // The forms are ready; they will work as soon as api.js is
@@ -12,6 +19,7 @@ export default function AuthModal() {
   const [tab, setTab] = useState("signin");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const { errors, check, onInput, reset } = useFormCheck(AUTH_MESSAGES);
 
   useEscape(authOpen, () => {
     setAuthOpen(false);
@@ -23,10 +31,12 @@ export default function AuthModal() {
   const close = () => {
     setAuthOpen(false);
     setMessage("");
+    reset();
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (!check(e.currentTarget)) return;
     const form = Object.fromEntries(new FormData(e.currentTarget));
     setBusy(true);
     setMessage("");
@@ -55,6 +65,7 @@ export default function AuthModal() {
             onClick={() => {
               setTab("signin");
               setMessage("");
+              reset();
             }}
           >
             Sign in
@@ -65,24 +76,27 @@ export default function AuthModal() {
             onClick={() => {
               setTab("register");
               setMessage("");
+              reset();
             }}
           >
             Register
           </button>
         </div>
 
-        <form className="form" onSubmit={onSubmit}>
+        <form className="form" onSubmit={onSubmit} onInput={onInput} noValidate>
           {tab === "register" && (
-            <label>
+            <label className={errors.fullName ? "has-error" : ""}>
               Full name
               <input name="fullName" required autoComplete="name" />
+              <FieldError text={errors.fullName} />
             </label>
           )}
-          <label>
+          <label className={errors.email ? "has-error" : ""}>
             Email
             <input name="email" type="email" required autoComplete="email" />
+            <FieldError text={errors.email} />
           </label>
-          <label>
+          <label className={errors.password ? "has-error" : ""}>
             Password
             <input
               name="password"
@@ -91,6 +105,7 @@ export default function AuthModal() {
               minLength={8}
               autoComplete={tab === "signin" ? "current-password" : "new-password"}
             />
+            <FieldError text={errors.password} />
           </label>
 
           {message && <p className="form-note">{message}</p>}

@@ -6,6 +6,7 @@ import { placeOrder } from "../services/api.js";
 import { site } from "../data/site.js";
 import Price from "./Price.jsx";
 import ProductImage from "./ProductImage.jsx";
+import { FieldError, useFormCheck } from "../utils/formCheck.jsx";
 
 // Side panel that slides in from the right.
 // Shows the Cart (with checkout) or the "Notify Me" list.
@@ -168,10 +169,24 @@ function Totals({ subtotal }) {
   );
 }
 
+// Our own warnings for the checkout form (see utils/formCheck.jsx)
+const CHECKOUT_MESSAGES = {
+  fullName: "Please write your full name.",
+  phone: {
+    empty: "Please write your phone number so our driver can call you.",
+    wrong: "This phone number doesn't look right. Example: +961 70 123 456",
+  },
+  address: {
+    empty: "Please write your delivery address: city, street, building and floor.",
+    wrong: "Please add more details: city, street, building and floor.",
+  },
+};
+
 function CheckoutForm({ onBack, onDone, error, setError }) {
   const { cart, cartTotalUsd, currency, prescription, clearCart, setPrescription } = useStore();
   const [busy, setBusy] = useState(false);
   const needsRx = cart.some((i) => i.requiresPrescription);
+  const { errors, check, onInput } = useFormCheck(CHECKOUT_MESSAGES);
 
   // Rule 5 — sensible defaults: fill in the details from the last order
   // (saved only in this browser) so customers don't type them again.
@@ -185,6 +200,7 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (!check(e.currentTarget)) return;
     if (needsRx && !prescription) {
       setError("Some items need a prescription. Please upload your ordonnance (photo or PDF) above.");
       return;
@@ -222,20 +238,35 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
   };
 
   return (
-    <form className="form drawer-form" onSubmit={onSubmit}>
+    <form className="form drawer-form" onSubmit={onSubmit} onInput={onInput} noValidate>
       <div className="drawer-body">
         {saved && <p className="form-hint">We filled in your details from your last order — change anything you need.</p>}
-        <label>
+        <label className={errors.fullName ? "has-error" : ""}>
           Full name
           <input name="fullName" required autoComplete="name" defaultValue={saved?.fullName || ""} />
+          <FieldError text={errors.fullName} />
         </label>
-        <label>
+        <label className={errors.phone ? "has-error" : ""}>
           Phone number
           <input name="phone" type="tel" required pattern="[0-9+ ]{7,15}" placeholder="+961 70 123 456" autoComplete="tel" defaultValue={saved?.phone || ""} />
+          <FieldError text={errors.phone} />
         </label>
-        <label>
+        <label className={errors.address ? "has-error" : ""}>
           Delivery address
-          <textarea name="address" required rows={2} placeholder="City, street, building, floor" autoComplete="street-address" defaultValue={saved?.address || ""} />
+          <textarea
+            name="address"
+            required
+            minLength={10}
+            rows={2}
+            placeholder="City, street, building, floor"
+            autoComplete="street-address"
+            defaultValue={saved?.address || ""}
+          />
+          {errors.address ? (
+            <FieldError text={errors.address} />
+          ) : (
+            <span className="field-hint">Write the city, street, building and floor so our driver finds you easily.</span>
+          )}
         </label>
         <label>
           Notes (optional)
