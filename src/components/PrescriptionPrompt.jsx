@@ -43,7 +43,7 @@ export default function PrescriptionPrompt() {
           <ProductImage product={product} className="line-img" />
           <div>
             <strong>{product.name}</strong>
-            <span className="badge-rx">Prescription medicine</span>
+            <span className="badge-rx">Prescription needed</span>
           </div>
         </div>
 

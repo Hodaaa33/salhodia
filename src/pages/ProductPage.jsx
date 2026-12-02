@@ -115,7 +115,7 @@ export default function ProductPage({ route }) {
             <div className="product-badges">
               {off && <span className="badge-discount">-{off}%</span>}
               {product.bestSellerRank && <span className="badge-best">Best seller</span>}
-              {product.requiresPrescription && <span className="badge-rx">Prescription</span>}
+              {product.requiresPrescription && <span className="badge-rx">Prescription needed</span>}
             </div>
 
             <div className="product-page-price">

@@ -32,8 +32,8 @@ export default function ProductCard({ product }) {
         {off && <span className="badge-discount">-{off}%</span>}
         {!product.inStock && <span className="badge-stock">Out of stock</span>}
         {product.requiresPrescription && (
-          <span className="badge-rx" title="Prescription medicine: upload your ordonnance (photo or PDF) to buy it">
-            Prescription
+          <span className="badge-rx" title="Prescription medicine: add your prescription (ordonnance) before adding it to your cart">
+            Prescription needed
           </span>
         )}
       </div>
