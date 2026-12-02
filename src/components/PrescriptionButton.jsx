@@ -1,25 +1,41 @@
 import React from "react";
-import { FileText, X } from "lucide-react";
+import { CircleCheck, FileText, X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 
-// "Ordonnance" button — fixed at bottom-right while scrolling.
-// The chosen file is attached to the next order.
+// ============================================================
+// Floating prescription button — bottom-right while scrolling.
+//   No prescription yet → "Get your medicine by prescription":
+//                          choose a photo/PDF, then the
+//                          "My prescription" panel opens
+//   Prescription added  → "Prescription added ✓": opens the panel
+// ============================================================
 export default function PrescriptionButton() {
-  const { prescription, setPrescription, acceptPrescription, showToast } = useStore();
-
-  const onPick = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // allows picking the same file again later
-    acceptPrescription(file); // same checks as every other upload button
-  };
+  const { prescription, setPrescription, pickPrescription, showToast, setRxPanelOpen } = useStore();
 
   return (
     <div className="prescription-upload-slot prescription-floating">
-      <label className="prescription-btn" title="Upload your prescription (photo or PDF)">
-        <FileText size={18} />
-        <span className="prescription-label">{prescription ? prescription.name : "Ordonnance"}</span>
-        <input type="file" accept="image/*,.pdf" onChange={onPick} hidden />
-      </label>
+      {prescription ? (
+        <button
+          type="button"
+          className="prescription-btn added"
+          title="See your prescription and the medicines that need it"
+          onClick={() => setRxPanelOpen(true)}
+        >
+          <CircleCheck size={18} />
+          <span className="prescription-label">Prescription added</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="prescription-btn"
+          title="Upload your prescription (ordonnance) — photo or PDF"
+          onClick={() => pickPrescription(() => setRxPanelOpen(true))}
+        >
+          <FileText size={18} />
+          <span className="prescription-label">Get your medicine by prescription</span>
+        </button>
+      )}
+
       {prescription && (
         <button
           type="button"

@@ -43,6 +43,8 @@ export function StoreProvider({ children }) {
   const [authOpen, setAuthOpen] = useState(false);
   // "Prescription required" window: { product, qty, onAdded } or null
   const [rxPrompt, setRxPrompt] = useState(null);
+  // "My prescription" panel (opened from the floating prescription button)
+  const [rxPanelOpen, setRxPanelOpen] = useState(false);
   const toastTimer = useRef(null);
 
   // Remember cart / wishlist / currency whenever they change
@@ -257,6 +259,8 @@ export function StoreProvider({ children }) {
     acceptPrescription,
     pickPrescription,
     rxPrompt,
+    rxPanelOpen,
+    setRxPanelOpen,
     setRxPrompt,
     toast,
     showToast,

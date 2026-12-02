@@ -3540,3 +3540,164 @@ label:focus-within {
   justify-content: center;
   gap: 8px;
 }
+
+/* ---- Floating prescription button: two states ---- */
+.prescription-btn {
+  border: none;
+  font-family: inherit;
+}
+.prescription-btn.added {
+  background: var(--green-900);
+}
+
+/* ---- "My prescription" panel ---- */
+.rx-panel .drawer-body {
+  gap: 10px;
+}
+.rx-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--green-50);
+}
+.rx-file.empty {
+  flex-direction: column;
+  align-items: flex-start;
+  background: #efe9fd;
+}
+.rx-file.empty p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-dark);
+}
+.rx-file-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-700);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.rx-file-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rx-file-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.rx-file-info span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--green-700);
+}
+.rx-file-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+.link-btn.danger {
+  color: var(--red);
+}
+.rx-section-title {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--green-900);
+}
+.rx-muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.rx-incart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.rx-incart li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rx-incart svg {
+  color: var(--green-700);
+}
+.rx-incart span {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.rx-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: var(--text-muted);
+}
+.rx-search:focus-within {
+  border-color: var(--green-700);
+  outline: none;
+}
+.rx-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  background: transparent;
+}
+.rx-line {
+  align-items: center;
+}
+.rx-name {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+.rx-name:hover {
+  color: var(--green-700);
+  text-decoration: underline;
+}
+.rx-line .limit-note {
+  margin: 0;
+}
+.rx-added {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-700);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  /* phones: shorter text on the floating button */
+  .prescription-floating .prescription-btn {
+    max-width: calc(100vw - 80px);
+  }
+}
