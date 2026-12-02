@@ -37,7 +37,7 @@ const NO_LIMIT_MAX = 99;
 // ============================================================
 export default function ProductPage({ route }) {
   const data = useData(() => getProduct(route.id), [route.id]);
-  const { cart, addToCart, limitFor, isWished, toggleWish, prescription, pickPrescription } = useStore();
+  const { cart, addToCart, limitFor, isWished, toggleWish, prescription } = useStore();
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
@@ -77,8 +77,6 @@ export default function ProductPage({ route }) {
   const maxQty = Math.max(1, canStillAdd);
   const safeQty = Math.min(qty, maxQty);
   const limitReached = limit && canStillAdd === 0;
-  // Prescription medicine and no ordonnance uploaded yet → upload first
-  const needsUpload = product.requiresPrescription && !prescription;
 
   return (
     <section className="listing-page product-page">
@@ -193,18 +191,14 @@ export default function ProductPage({ route }) {
                   disabled={limitReached && !justAdded}
                   onClick={() => {
                     if (justAdded) return;
-                    const added = () => {
-                      setJustAdded(true);
-                      setQty(1);
-                    };
-                    // prescription medicine without an ordonnance → upload first, then add
-                    if (needsUpload) {
-                      pickPrescription(() => {
-                        if (addToCart(product, safeQty, { prescriptionJustAdded: true }) > 0) added();
-                      });
-                      return;
-                    }
-                    if (addToCart(product, safeQty) > 0) added();
+                    // prescription medicine without an ordonnance → the
+                    // "Prescription required" window opens first
+                    addToCart(product, safeQty, {
+                      onAdded: () => {
+                        setJustAdded(true);
+                        setQty(1);
+                      },
+                    });
                   }}
                 >
                   {/* "Added" first (feedback), then "Limit reached" if no more allowed */}
@@ -214,10 +208,6 @@ export default function ProductPage({ route }) {
                     </>
                   ) : limitReached ? (
                     "Limit reached"
-                  ) : needsUpload ? (
-                    <>
-                      <FileText size={18} /> Upload prescription to buy
-                    </>
                   ) : (
                     "Add to cart"
                   )}
@@ -243,7 +233,7 @@ export default function ProductPage({ route }) {
                 <FileText size={16} />
                 {prescription
                   ? `Prescription attached: ${prescription.name} — you can add this medicine.`
-                  : "Prescription medicine: upload your ordonnance (photo or PDF) to buy it. Our pharmacist checks it before delivery."}
+                  : "Prescription medicine: please add your prescription (ordonnance) before adding it to your cart."}
               </p>
             )}
 

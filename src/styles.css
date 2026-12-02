@@ -3509,18 +3509,34 @@ label:focus-within {
   }
 }
 
-/* Prescription medicines: "Upload prescription" button (before Add to cart) */
-.add-cart-btn.rx-upload-btn {
+/* "Prescription required" window */
+.rx-modal .rx-icon {
+  background: #efe9fd;
+  color: var(--rx);
+}
+.rx-modal .notify-product .badge-rx {
+  display: inline-block;
+}
+.rx-modal-text {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-dark);
+}
+.rx-modal-list {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.rx-modal .btn-row .btn-primary {
+  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  background: #efe9fd;
-  border-color: #ddd2fb;
-  color: var(--rx);
-}
-.add-cart-btn.rx-upload-btn:hover {
-  background: var(--rx);
-  border-color: var(--rx);
-  color: #fff;
+  gap: 8px;
 }

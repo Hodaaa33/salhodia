@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bell, BellRing, Check, FileText } from "lucide-react";
+import { Bell, BellRing, Check } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { brands } from "../data/brands.js";
 import { discountPercent } from "../utils/format.js";
@@ -7,9 +7,7 @@ import Price from "./Price.jsx";
 import ProductImage from "./ProductImage.jsx";
 
 export default function ProductCard({ product }) {
-  const { addToCart, isWished, toggleWish, cart, limitFor, prescription, pickPrescription } = useStore();
-  // Prescription medicine and no ordonnance uploaded yet → upload first
-  const needsUpload = product.requiresPrescription && !prescription;
+  const { addToCart, isWished, toggleWish, cart, limitFor } = useStore();
   const link = `#/product/${product.id}`;
 
   // Purchase limit (some medicines): at the limit, the button says so
@@ -56,27 +54,14 @@ export default function ProductCard({ product }) {
       </div>
       {limit && <span className="limit-note">Max {limit} per order</span>}
 
-      {product.inStock && needsUpload && !justAdded ? (
-        <button
-          type="button"
-          className="add-cart-btn rx-upload-btn"
-          title="Upload your prescription (photo or PDF) — then this medicine is added to your cart"
-          onClick={() =>
-            pickPrescription(() => {
-              if (addToCart(product, 1, { prescriptionJustAdded: true }) > 0) setJustAdded(true);
-            })
-          }
-        >
-          <FileText size={14} /> UPLOAD PRESCRIPTION
-        </button>
-      ) : product.inStock ? (
+      {product.inStock ? (
         <button
           type="button"
           className={`add-cart-btn ${justAdded ? "added" : ""} ${atLimit && !justAdded ? "at-limit" : ""}`}
           title={atLimit ? `You can buy at most ${limit} per order` : undefined}
-          onClick={() => {
-            if (addToCart(product) > 0) setJustAdded(true);
-          }}
+          // (prescription medicines without a prescription open the
+          //  "Prescription required" window first — see PrescriptionPrompt)
+          onClick={() => addToCart(product, 1, { onAdded: () => setJustAdded(true) })}
         >
           {justAdded ? (
             <>

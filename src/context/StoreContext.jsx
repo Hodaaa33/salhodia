@@ -41,6 +41,8 @@ export function StoreProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [drawer, setDrawer] = useState(null); // null | "cart" | "wishlist"
   const [authOpen, setAuthOpen] = useState(false);
+  // "Prescription required" window: { product, qty, onAdded } or null
+  const [rxPrompt, setRxPrompt] = useState(null);
   const toastTimer = useRef(null);
 
   // Remember cart / wishlist / currency whenever they change
@@ -89,12 +91,10 @@ export function StoreProvider({ children }) {
   // Add to the cart (qty packs). Medicines with a limit can't go over it.
   // Returns how many were really added (0 if the limit is already reached).
   const addToCart = (product, qty = 1, options = {}) => {
-    // Prescription medicines need the ordonnance first
+    // Prescription medicines need the ordonnance first: open the
+    // "Prescription required" window (components/PrescriptionPrompt.jsx)
     if (product.requiresPrescription && !prescription && !options.prescriptionJustAdded) {
-      showToast("This medicine needs a prescription — please upload your ordonnance first", {
-        label: "Upload",
-        onClick: () => pickPrescription(() => addToCart(product, qty, { prescriptionJustAdded: true })),
-      });
+      setRxPrompt({ product, qty, onAdded: options.onAdded });
       return 0;
     }
     const limit = limitFor(product.id);
@@ -125,6 +125,7 @@ export function StoreProvider({ children }) {
         },
       ];
     });
+    if (options.onAdded) options.onAdded(canAdd);
     const viewCart = { label: "View cart", onClick: () => setDrawer("cart") };
     if (canAdd < qty) {
       showToast(`Added ${canAdd} only — at most ${limit} per order for this medicine`, viewCart);
@@ -255,6 +256,8 @@ export function StoreProvider({ children }) {
     setPrescription,
     acceptPrescription,
     pickPrescription,
+    rxPrompt,
+    setRxPrompt,
     toast,
     showToast,
     hideToast,

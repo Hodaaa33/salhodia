@@ -71,7 +71,7 @@ export default function Header({ route, searchQuery, onSearch }) {
             <button
               type="button"
               className="header-icon-btn cart-icon-btn"
-              aria-label={`Cart, ${cartCount} items`}
+              aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
               data-tip="Cart"
               onClick={() => setDrawer("cart")}
             >
