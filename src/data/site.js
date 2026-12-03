@@ -30,7 +30,7 @@ export const benefits = [
   { icon: "CreditCard", title: "Secure Payment", subtitle: "ALL CARDS ACCEPTED" },
   { icon: "Headphones", title: "Online Support", subtitle: "TECHNICAL 24/7" },
   { icon: "Truck", title: "Free Shipping", subtitle: "ON ALL ORDERS" },
-  { icon: "Percent", title: "Members Save 18%", subtitle: "SIGN IN & USE CODE SAVE18" },
+  { icon: "Percent", title: "Members Save 10%", subtitle: "SIGN IN & USE CODE SAVE10" },
 ];
 
 // About Us numbers (sample — replace with your real ones)
