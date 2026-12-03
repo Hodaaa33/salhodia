@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useEscape } from "../utils/useEscape.js";
-import { X } from "lucide-react";
+import { CircleCheck, FlaskConical, LogOut, X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { register, signIn } from "../services/api.js";
 import { FieldError, useFormCheck } from "../utils/formCheck.jsx";
@@ -12,10 +12,11 @@ const AUTH_MESSAGES = {
 };
 
 // Sign in / Register window.
-// The forms are ready; they will work as soon as api.js is
-// connected to a real database.
+// Signed in → shows the member's account with "Sign out".
+// (Demo accounts are kept in this browser until api.js is
+//  connected to the real database.)
 export default function AuthModal() {
-  const { authOpen, setAuthOpen } = useStore();
+  const { authOpen, setAuthOpen, member, signInMember, signOutMember } = useStore();
   const [tab, setTab] = useState("signin");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,6 +25,7 @@ export default function AuthModal() {
   useEscape(authOpen, () => {
     setAuthOpen(false);
     setMessage("");
+    reset();
   });
 
   if (!authOpen) return null;
@@ -41,8 +43,8 @@ export default function AuthModal() {
     setBusy(true);
     setMessage("");
     try {
-      if (tab === "signin") await signIn(form);
-      else await register(form);
+      const m = tab === "signin" ? await signIn(form) : await register(form);
+      signInMember(m);
       close();
     } catch (err) {
       setMessage(err.message);
@@ -51,69 +53,100 @@ export default function AuthModal() {
     }
   };
 
+  const switchTab = (next) => {
+    setTab(next);
+    setMessage("");
+    reset();
+  };
+
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Sign in or register">
+      <div className="modal" role="dialog" aria-modal="true" aria-label={member ? "My account" : "Sign in or register"}>
         <button type="button" className="modal-close" aria-label="Close" onClick={close}>
           <X size={18} />
         </button>
 
-        <div className="modal-tabs">
-          <button
-            type="button"
-            className={tab === "signin" ? "active" : ""}
-            onClick={() => {
-              setTab("signin");
-              setMessage("");
-              reset();
-            }}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            className={tab === "register" ? "active" : ""}
-            onClick={() => {
-              setTab("register");
-              setMessage("");
-              reset();
-            }}
-          >
-            Register
-          </button>
-        </div>
+        {member ? (
+          /* ---- signed in ---- */
+          <div className="account-box">
+            <span className="account-avatar" aria-hidden="true">
+              {member.fullName.charAt(0).toUpperCase() || "M"}
+            </span>
+            <h3>{member.fullName}</h3>
+            <p className="account-email">{member.email}</p>
+            <p className="account-status">
+              <CircleCheck size={15} /> Signed in as a Salhodia member
+            </p>
+            <ul className="account-perks">
+              <li>
+                <FlaskConical size={15} /> Lab test reader: upload your results (PDF)
+              </li>
+              <li>10% off with code SAVE10 at checkout</li>
+            </ul>
+            <div className="btn-row">
+              <a
+                className="btn-primary"
+                href="#/category/lab-tests"
+                onClick={close}
+              >
+                <FlaskConical size={16} /> Read my lab test
+              </a>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  signOutMember();
+                  close();
+                }}
+              >
+                <LogOut size={16} /> Sign out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="modal-tabs">
+              <button type="button" className={tab === "signin" ? "active" : ""} onClick={() => switchTab("signin")}>
+                Sign in
+              </button>
+              <button type="button" className={tab === "register" ? "active" : ""} onClick={() => switchTab("register")}>
+                Register
+              </button>
+            </div>
 
-        <form className="form" onSubmit={onSubmit} onInput={onInput} noValidate>
-          {tab === "register" && (
-            <label className={errors.fullName ? "has-error" : ""}>
-              Full name
-              <input name="fullName" required autoComplete="name" />
-              <FieldError text={errors.fullName} />
-            </label>
-          )}
-          <label className={errors.email ? "has-error" : ""}>
-            Email
-            <input name="email" type="email" required autoComplete="email" />
-            <FieldError text={errors.email} />
-          </label>
-          <label className={errors.password ? "has-error" : ""}>
-            Password
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={8}
-              autoComplete={tab === "signin" ? "current-password" : "new-password"}
-            />
-            <FieldError text={errors.password} />
-          </label>
+            <form className="form" onSubmit={onSubmit} onInput={onInput} noValidate>
+              {tab === "register" && (
+                <label className={errors.fullName ? "has-error" : ""}>
+                  Full name
+                  <input name="fullName" required autoComplete="name" />
+                  <FieldError text={errors.fullName} />
+                </label>
+              )}
+              <label className={errors.email ? "has-error" : ""}>
+                Email
+                <input name="email" type="email" required autoComplete="email" />
+                <FieldError text={errors.email} />
+              </label>
+              <label className={errors.password ? "has-error" : ""}>
+                Password
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete={tab === "signin" ? "current-password" : "new-password"}
+                />
+                <FieldError text={errors.password} />
+              </label>
 
-          {message && <p className="form-note">{message}</p>}
+              {message && <p className="form-note">{message}</p>}
 
-          <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Please wait…" : tab === "signin" ? "Sign in" : "Create account"}
-          </button>
-        </form>
+              <button type="submit" className="btn-primary" disabled={busy}>
+                {busy ? "Please wait…" : tab === "signin" ? "Sign in" : "Create account"}
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import NotifyModal from "./components/NotifyModal.jsx";
 import PrescriptionPrompt from "./components/PrescriptionPrompt.jsx";
 import PrescriptionPanel from "./components/PrescriptionPanel.jsx";
 import CategoryPage from "./pages/CategoryPage.jsx";
+import LabTestsPage from "./pages/LabTestsPage.jsx";
 import ProductPage from "./pages/ProductPage.jsx";
 
 const DEFAULT_FILTER = { type: "category", value: "healthcare" };
@@ -121,6 +122,9 @@ export default function App() {
           </>
         ) : route.page === "product" ? (
           <ProductPage key={route.id} route={route} />
+        ) : route.page === "category" && route.id === "lab-tests" ? (
+          // Lab Tests = members-only "upload your results" page
+          <LabTestsPage />
         ) : (
           // "key" = a fresh page (filters reset) for each category
           <CategoryPage key={`${route.page}-${route.id}`} route={route} />

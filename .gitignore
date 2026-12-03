@@ -2,3 +2,5 @@
 database/.env
 node_modules
 dist
+# never share or upload the Claude API key
+server/.env

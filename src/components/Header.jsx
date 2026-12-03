@@ -10,7 +10,7 @@ import { useEscape } from "../utils/useEscape.js";
 // Top of the page: logo, search, sign in, Notify Me (bell), cart (row 1)
 // and ☰ menu + Medicine / Lab Tests / Offers (row 2).
 export default function Header({ route, searchQuery, onSearch }) {
-  const { cartCount, wishlist, currency, toggleCurrency, setDrawer, setAuthOpen } = useStore();
+  const { cartCount, wishlist, currency, toggleCurrency, setDrawer, setAuthOpen, member } = useStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   useEscape(isMenuOpen, () => setIsMenuOpen(false));
   const menuRef = useRef(null);
@@ -49,12 +49,13 @@ export default function Header({ route, searchQuery, onSearch }) {
           <div className="header-right-actions">
             <button
               type="button"
-              className="header-icon-btn"
-              aria-label="Sign in / Register"
-              data-tip="Sign in / Register"
+              className={`header-icon-btn ${member ? "signed-in" : ""}`}
+              aria-label={member ? `My account (${member.fullName})` : "Sign in / Register"}
+              data-tip={member ? `Hi, ${member.fullName.split(" ")[0]}` : "Sign in / Register"}
               onClick={() => setAuthOpen(true)}
             >
               <User size={20} />
+              {member && <span className="member-dot" aria-hidden="true" />}
             </button>
 
             <button

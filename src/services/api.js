@@ -292,17 +292,63 @@ export async function cancelStockAlert({ productId, email }) {
 }
 
 /**
- * Customer accounts need a real database (passwords must never be
- * stored in the browser). Until then these explain that politely.
+ * MEMBERS — demo version until the database is connected.
+ * Only the name and email are remembered in this browser; the
+ * password is NOT stored or checked yet (passwords must live in the
+ * real database, safely hashed). Later these two functions will call
+ * the server instead — nothing else in the website has to change.
  */
-export async function signIn() {
-  throw new Error(
-    "Customer accounts are coming soon. You can still order as a guest."
-  );
+const MEMBERS_KEY = "salhodia_members";
+
+function loadMembers() {
+  try {
+    return JSON.parse(localStorage.getItem(MEMBERS_KEY)) || [];
+  } catch {
+    return [];
+  }
 }
 
-export async function register() {
-  throw new Error(
-    "Customer accounts are coming soon. You can still order as a guest."
-  );
+export async function register({ fullName, email }) {
+  const clean = String(email || "").trim().toLowerCase();
+  const members = loadMembers();
+  if (members.some((m) => m.email === clean)) {
+    throw new Error("You already have an account with this email. Please sign in.");
+  }
+  const member = { fullName: String(fullName || "").trim(), email: clean };
+  localStorage.setItem(MEMBERS_KEY, JSON.stringify([...members, member]));
+  return member;
+}
+
+export async function signIn({ email }) {
+  const clean = String(email || "").trim().toLowerCase();
+  const member = loadMembers().find((m) => m.email === clean);
+  if (!member) throw new Error("No account with this email yet. Please register first — it's free.");
+  return member;
+}
+
+/**
+ * LAB TESTS (members only): sends the PDF to our server, which asks
+ * Claude to read it and returns a simple report.
+ */
+export async function analyzeLabTest(file) {
+  const pdfBase64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error("We couldn't open this file. Please try again."));
+    reader.readAsDataURL(file);
+  });
+
+  let response;
+  try {
+    response = await fetch("/api/lab-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pdfBase64 }),
+    });
+  } catch {
+    throw new Error("We couldn't reach our server. Check your internet and try again.");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data.report;
 }

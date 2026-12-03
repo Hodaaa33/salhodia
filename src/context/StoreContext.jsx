@@ -41,6 +41,8 @@ export function StoreProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [drawer, setDrawer] = useState(null); // null | "cart" | "wishlist"
   const [authOpen, setAuthOpen] = useState(false);
+  // The signed-in member ({ fullName, email }) or null
+  const [member, setMember] = useState(() => loadSaved("salhodia_member", null));
   // "Prescription required" window: { product, qty, onAdded } or null
   const [rxPrompt, setRxPrompt] = useState(null);
   // "My prescription" panel (opened from the floating prescription button)
@@ -211,6 +213,18 @@ export function StoreProvider({ children }) {
     showToast("Added to Notify Me");
   };
 
+  // Members: sign in / out (remembered in this browser)
+  const signInMember = (m) => {
+    setMember(m);
+    localStorage.setItem("salhodia_member", JSON.stringify(m));
+    showToast(`Welcome, ${m.fullName.split(" ")[0] || "member"}!`);
+  };
+  const signOutMember = () => {
+    setMember(null);
+    localStorage.removeItem("salhodia_member");
+    showToast("You are signed out");
+  };
+
   // The "email me when available" window
   const [notifyProduct, setNotifyProduct] = useState(null);
   const [savedEmail, setSavedEmail] = useState(() => loadSaved("salhodia_email", ""));
@@ -269,6 +283,9 @@ export function StoreProvider({ children }) {
     setDrawer,
     authOpen,
     setAuthOpen,
+    member,
+    signInMember,
+    signOutMember,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
