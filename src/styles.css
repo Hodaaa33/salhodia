@@ -673,7 +673,7 @@ label:focus-within {
 }
 
 .hero-copy-col h1 {
-  margin: 0 0 12px;
+  margin: 0 0 32px; /* breathing room before "Shop now" */
   font-size: clamp(32px, 4vw, 52px);
   line-height: 1.08;
   font-weight: 800;
@@ -683,21 +683,6 @@ label:focus-within {
 
 .hero-accent {
   color: var(--green-700);
-}
-
-.hero-code {
-  margin: 0 0 20px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.hero-code strong {
-  color: var(--green-900);
-  background: #fff;
-  border: 1.5px dashed var(--green-700);
-  border-radius: 6px;
-  padding: 2px 8px;
-  letter-spacing: 1px;
 }
 
 .hero-cta {
