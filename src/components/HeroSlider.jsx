@@ -135,9 +135,6 @@ export default function HeroSlider({ onShow }) {
                       <br />
                       <span className="hero-accent">{slide.titleBottom}</span>
                     </h1>
-                    <p className="hero-code">
-                      Use code <strong>{slide.code}</strong> at checkout
-                    </p>
 
                     <button
                       type="button"
