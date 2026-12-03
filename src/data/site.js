@@ -23,6 +23,10 @@ export const site = {
   defaultCurrency: "USD",
   lbpPerUsd: 89000, // how many LBP = 1 USD (update when the rate changes)
   deliveryFeeUsd: 0, // 0 = free delivery on all orders
+
+  // Discount codes typed in the checkout "Discount code" box.
+  // membersOnly = the customer must be signed in to use it.
+  promoCodes: [{ code: "SAVE10", percent: 10, membersOnly: true }],
 };
 
 // The 4 boxes under the big banner

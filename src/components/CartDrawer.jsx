@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bell, BellRing, CircleCheck, FileText, Minus, Plus, Trash2, X } from "lucide-react";
+import { Bell, BellRing, CircleAlert, CircleCheck, FileText, Minus, Plus, Tag, Trash2, X } from "lucide-react";
 import { products } from "../data/products.js";
 import { useStore } from "../context/StoreContext.jsx";
 import { placeOrder } from "../services/api.js";
@@ -150,20 +150,28 @@ function CartItems({ onCheckout }) {
   );
 }
 
-function Totals({ subtotal }) {
+function Totals({ subtotal, promo = null, discount = 0 }) {
   return (
     <div className="totals">
       <div>
         <span>Subtotal</span>
         <Price usd={subtotal} />
       </div>
+      {promo && discount > 0 && (
+        <div className="discount">
+          <span>Discount ({promo.code} · {promo.percent}%)</span>
+          <span>
+            −<Price usd={discount} />
+          </span>
+        </div>
+      )}
       <div>
         <span>Delivery</span>
         {site.deliveryFeeUsd > 0 ? <Price usd={site.deliveryFeeUsd} /> : <span className="free">Free</span>}
       </div>
       <div className="grand">
         <span>Total</span>
-        <Price usd={subtotal + site.deliveryFeeUsd} />
+        <Price usd={subtotal - discount + site.deliveryFeeUsd} />
       </div>
     </div>
   );
@@ -182,9 +190,90 @@ const CHECKOUT_MESSAGES = {
   },
 };
 
+// "Discount code" box in the checkout.
+// Rule 3 — feedback: says right away if the code worked or why not.
+// Rule 4 — user control: an applied code can be removed.
+function PromoBox({ promo, onApply }) {
+  const { member, setAuthOpen } = useStore();
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState(null); // { message, needsSignIn }
+
+  const apply = () => {
+    const typed = text.trim().toUpperCase();
+    if (!typed) return setProblem({ message: "Please write your discount code." });
+    const found = site.promoCodes.find((p) => p.code === typed);
+    if (!found) return setProblem({ message: `“${typed}” isn't a valid code. Check the spelling.` });
+    if (found.membersOnly && !member) {
+      return setProblem({ message: `${found.code} is for members. Sign in to use it.`, needsSignIn: true });
+    }
+    setProblem(null);
+    setText("");
+    onApply(found);
+  };
+
+  if (promo) {
+    return (
+      <div className="promo-applied" role="status">
+        <CircleCheck size={18} />
+        <span>
+          <strong>{promo.code}</strong> applied — {promo.percent}% off your order
+        </span>
+        <button type="button" className="link-btn danger" onClick={() => onApply(null)}>
+          Remove
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`promo-box ${problem ? "has-error" : ""}`}>
+      <span className="promo-label">Discount code</span>
+      <div className="promo-row">
+        <span className="promo-input">
+          <Tag size={16} aria-hidden="true" />
+          <input
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setProblem(null);
+            }}
+            onKeyDown={(e) => {
+              // Enter applies the code (it doesn't place the order)
+              if (e.key === "Enter") {
+                e.preventDefault();
+                apply();
+              }
+            }}
+            placeholder="e.g. SAVE10"
+            aria-label="Discount code"
+            autoComplete="off"
+          />
+        </span>
+        <button type="button" className="btn-small promo-apply" onClick={apply}>
+          Apply
+        </button>
+      </div>
+      {problem && (
+        <span className="field-error" role="alert">
+          <CircleAlert size={14} aria-hidden="true" /> {problem.message}
+          {problem.needsSignIn && (
+            <button type="button" className="link-btn promo-signin" onClick={() => setAuthOpen(true)}>
+              Sign in
+            </button>
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function CheckoutForm({ onBack, onDone, error, setError }) {
-  const { cart, cartTotalUsd, currency, prescription, clearCart, setPrescription } = useStore();
+  const { cart, cartTotalUsd, currency, prescription, clearCart, setPrescription, member } = useStore();
   const [busy, setBusy] = useState(false);
+  const [promo, setPromo] = useState(null); // the applied code, e.g. { code: "SAVE10", percent: 10 }
+  // a members-only code stops working if the customer signs out
+  const activePromo = promo && (!promo.membersOnly || member) ? promo : null;
+  const discount = activePromo ? Math.round(cartTotalUsd * activePromo.percent) / 100 : 0;
   const needsRx = cart.some((i) => i.requiresPrescription);
   const { errors, check, onInput } = useFormCheck(CHECKOUT_MESSAGES);
 
@@ -217,8 +306,10 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
         },
         items: cart.map((i) => ({ productId: i.id, name: i.name, qty: i.qty, priceUsd: i.priceUsd })),
         subtotalUsd: cartTotalUsd,
+        promoCode: activePromo?.code || null,
+        discountUsd: discount,
         deliveryFeeUsd: site.deliveryFeeUsd,
-        totalUsd: cartTotalUsd + site.deliveryFeeUsd,
+        totalUsd: cartTotalUsd - discount + site.deliveryFeeUsd,
         currencyShown: currency,
         paymentMethod: form.payment,
         prescriptionFileName: prescription?.name || null,
@@ -273,6 +364,8 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
           <textarea name="notes" rows={2} />
         </label>
 
+        <PromoBox promo={activePromo} onApply={setPromo} />
+
         <fieldset className="pay-options">
           <legend>Payment</legend>
           <label className="radio">
@@ -311,7 +404,7 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
       </div>
 
       <div className="drawer-foot">
-        <Totals subtotal={cartTotalUsd} />
+        <Totals subtotal={cartTotalUsd} promo={activePromo} discount={discount} />
         <div className="btn-row">
           <button type="button" className="btn-ghost" onClick={onBack}>
             Back

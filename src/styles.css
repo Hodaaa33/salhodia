@@ -3946,3 +3946,90 @@ label:focus-within {
 @media (max-width: 600px) {
   .lab-card { padding: 18px; }
 }
+
+/* ---- Checkout: discount code box ---- */
+.promo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.promo-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.promo-row {
+  display: flex;
+  gap: 8px;
+}
+
+.promo-input {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0 12px;
+  color: var(--green-700);
+  background: #fff;
+}
+
+.promo-input:focus-within {
+  border-color: var(--green-700);
+  box-shadow: 0 0 0 3px var(--green-50);
+}
+
+.form .promo-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+  padding: 11px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form .promo-input input::placeholder {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.promo-box.has-error .promo-input {
+  border-color: #c0392b;
+  background: #fff8f7;
+}
+
+.promo-apply {
+  margin-top: 0;
+  padding: 0 18px;
+}
+
+.promo-signin {
+  margin-left: 4px;
+  text-decoration: underline;
+}
+
+.promo-applied {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 13px;
+}
+
+.promo-applied span {
+  flex: 1;
+  color: var(--text-dark);
+}
+
+.totals .discount {
+  color: var(--green-700);
+  font-weight: 700;
+}
