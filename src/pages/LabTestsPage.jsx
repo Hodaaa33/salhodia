@@ -39,7 +39,6 @@ export default function LabTestsPage() {
             </nav>
             <h1>Lab Tests</h1>
             <p>Upload your lab test results as a PDF.</p>
-            <span className="page-hero-count">Members only · free</span>
           </div>
           <span className="page-hero-icon" aria-hidden="true">
             <FlaskConical size={64} strokeWidth={1.5} />
