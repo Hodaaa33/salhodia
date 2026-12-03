@@ -79,7 +79,7 @@ export default function AuthModal() {
             </p>
             <ul className="account-perks">
               <li>
-                <FlaskConical size={15} /> Lab test reader: upload your results (PDF)
+                <FlaskConical size={15} /> Upload your lab test results (PDF)
               </li>
               <li>10% off with code SAVE10 at checkout</li>
             </ul>
@@ -89,7 +89,7 @@ export default function AuthModal() {
                 href="#/category/lab-tests"
                 onClick={close}
               >
-                <FlaskConical size={16} /> Read my lab test
+                <FlaskConical size={16} /> My lab tests
               </a>
               <button
                 type="button"

@@ -326,29 +326,3 @@ export async function signIn({ email }) {
   return member;
 }
 
-/**
- * LAB TESTS (members only): sends the PDF to our server, which asks
- * Claude to read it and returns a simple report.
- */
-export async function analyzeLabTest(file) {
-  const pdfBase64 = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-    reader.onerror = () => reject(new Error("We couldn't open this file. Please try again."));
-    reader.readAsDataURL(file);
-  });
-
-  let response;
-  try {
-    response = await fetch("/api/lab-report", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pdfBase64 }),
-    });
-  } catch {
-    throw new Error("We couldn't reach our server. Check your internet and try again.");
-  }
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
-  return data.report;
-}
