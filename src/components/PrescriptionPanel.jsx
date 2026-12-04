@@ -8,7 +8,7 @@ import PrescriptionFinder from "./PrescriptionFinder.jsx";
 // "My prescription" panel — opens after uploading a prescription
 // from the floating button (or when clicking it again):
 //   • the attached file (change / remove)
-//   • prescription medicines already in the cart
+//   • everything already in the cart
 //   • the medicines read from the photo, to add in one click
 // ============================================================
 export default function PrescriptionPanel() {
@@ -27,7 +27,7 @@ export default function PrescriptionPanel() {
 
   if (!rxPanelOpen) return null;
 
-  const inCart = cart.filter((i) => i.requiresPrescription);
+  const inCart = cart;
 
   return (
     <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
@@ -84,7 +84,7 @@ export default function PrescriptionPanel() {
           {/* ---- already in the cart ---- */}
           <h4 className="rx-section-title">In your cart</h4>
           {inCart.length === 0 ? (
-            <p className="rx-muted">No prescription medicines in your cart yet.</p>
+            <p className="rx-muted">Your cart is empty.</p>
           ) : (
             <ul className="rx-incart">
               {inCart.map((i) => (
