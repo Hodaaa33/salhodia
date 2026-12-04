@@ -1,5 +1,5 @@
 import React from "react";
-import { Star, Stethoscope } from "lucide-react";
+import { Star } from "lucide-react";
 import { getBrands, getTestimonials } from "../services/api.js";
 import { useData } from "../utils/useData.js";
 import { aboutPoints, aboutStats, benefits, site } from "../data/site.js";
@@ -122,11 +122,15 @@ export function About() {
   return (
     <section id="about" className="catalog-section about-section soft-bg">
       <div className="container about-grid">
-        {/* Put a real photo here later: <img src="/about.jpg" /> */}
-        <div className="about-img-box" aria-hidden="true">
-          <Stethoscope size={90} strokeWidth={1.2} />
-          <span className="about-img-caption">Caring for Lebanon since {site.foundedYear}</span>
-        </div>
+        {/* our pharmacy (photo in public/about.jpg) */}
+        <figure className="about-img-box">
+          <img
+            src="/about.jpg"
+            alt="A Salhodia pharmacist helping a customer at the prescriptions and consultation counter"
+            loading="lazy"
+          />
+          <figcaption className="about-img-caption">Caring for Lebanon since {site.foundedYear}</figcaption>
+        </figure>
 
         <div className="about-text">
           <small className="about-eyebrow">Trusted since {site.foundedYear}</small>
