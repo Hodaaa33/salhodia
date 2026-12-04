@@ -127,7 +127,7 @@ export default function Header({ route, searchQuery, onSearch }) {
                 ))}
 
                 <div className="dropdown-settings">
-                  <span>EN</span>
+                  <span>Prices in</span>
                   <button type="button" className="currency-toggle-btn" onClick={toggleCurrency}>
                     {currency === "USD" ? "USD / LBP" : "LBP / USD"}
                   </button>
