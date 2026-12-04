@@ -87,6 +87,10 @@ const COMMON_WORDS = new Set(
     "phone address years drops spray cream syrup sachet").split(" ")
 );
 
+// An ordinary word, even with one letter misread ("himes" = "times")
+const isCommonWord = (w) =>
+  COMMON_WORDS.has(w) || (w.length >= 5 && [...COMMON_WORDS].some((c) => c.length >= 5 && typoDistance(w, c) <= 1));
+
 // Is a word we read close enough to a name we know?
 function looksLike(read, known) {
   if (Math.abs(read.length - known.length) > 3) return false;
@@ -124,7 +128,7 @@ export function findMedicines(text) {
     // reading mistakes inside numbers: "5OO mg" → "500 mg" (only in words made of digits)
     const clean = line.replace(/\b[\do]*\d[\do]*(?=mg|g|ml|\b)/g, (n) => n.replace(/o/g, "0"));
     const parts = clean.split(/[^a-z0-9]+/).map(lettersOnly).filter(Boolean);
-    const lineWords = [...new Set(parts.filter((w) => w.length >= 4 && !COMMON_WORDS.has(w)))];
+    const lineWords = [...new Set(parts.filter((w) => w.length >= 4 && !isCommonWord(w)))];
     // a name read as two pieces: "ara dol" → "aradol" (→ Panadol)
     const joined = parts
       .slice(1)
