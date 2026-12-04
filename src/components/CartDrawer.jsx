@@ -153,6 +153,7 @@ function CartItems({ onCheckout }) {
 function Totals({ subtotal, promo = null, discount = 0 }) {
   return (
     <div className="totals">
+      <CurrencySwitch />
       <div>
         <span>Subtotal</span>
         <Price usd={subtotal} />
@@ -172,6 +173,35 @@ function Totals({ subtotal, promo = null, discount = 0 }) {
       <div className="grand">
         <span>Total</span>
         <Price usd={subtotal - discount + site.deliveryFeeUsd} />
+      </div>
+    </div>
+  );
+}
+
+// "Show prices in: [$ USD] [LBP]" — the same choice as the USD button in the
+// header, so changing it here changes the prices everywhere (rule 2 — consistency).
+// The chosen one is filled green, so you always see which is on (rule 3 — feedback).
+function CurrencySwitch() {
+  const { currency, setCurrency } = useStore();
+  const options = [
+    { code: "USD", label: "$ USD" },
+    { code: "LBP", label: "LBP" },
+  ];
+  return (
+    <div className="currency-switch">
+      <span id="currency-switch-label">Show prices in</span>
+      <div role="group" aria-labelledby="currency-switch-label">
+        {options.map((o) => (
+          <button
+            type="button"
+            key={o.code}
+            className={currency === o.code ? "on" : ""}
+            aria-pressed={currency === o.code}
+            onClick={() => setCurrency(o.code)}
+          >
+            {o.label}
+          </button>
+        ))}
       </div>
     </div>
   );

@@ -4200,3 +4200,42 @@ label:focus-within {
   justify-content: center;
   gap: 8px;
 }
+
+/* ---- "Show prices in: $ USD | LBP" in the cart and checkout ---- */
+.totals .currency-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed var(--border-color);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.currency-switch [role="group"] {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--green-100);
+}
+.currency-switch button {
+  border: none;
+  background: transparent;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green-700);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.currency-switch button:hover:not(.on) {
+  background: rgba(255, 255, 255, 0.7);
+}
+.currency-switch button.on {
+  background: var(--green-700);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(10, 122, 95, 0.3);
+}

@@ -268,6 +268,7 @@ export function StoreProvider({ children }) {
     savedEmail,
     confirmStockAlert,
     currency,
+    setCurrency,
     toggleCurrency,
     prescription,
     setPrescription,
