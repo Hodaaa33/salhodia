@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CircleCheck, ClipboardPaste, Download, MessageCircle, Share2 } from "lucide-react";
 import { site } from "../data/site.js";
 import {
@@ -17,9 +17,14 @@ import {
 //   Step 1 — open WhatsApp with the whole order written in
 //   Step 2 — (only if a medicine needs a prescription) send the photo
 // Rule 3 — feedback: each step gets a green tick once done.
+// WhatsApp opens BY ITSELF right after "Place order" (once per order —
+// this list remembers which orders were already opened).
 // ============================================================
+const openedOrders = new Set();
+
 export default function OrderSent({ order, prescriptionFile, onClose }) {
   const [opened, setOpened] = useState(false);
+  const [blocked, setBlocked] = useState(false); // the browser stopped WhatsApp from opening by itself
   const [photoState, setPhotoState] = useState("idle"); // idle | copied | shared | downloaded
   const [pasteWorks, setPasteWorks] = useState(true); // false → this browser can't copy pictures: download instead
 
@@ -30,10 +35,24 @@ export default function OrderSent({ order, prescriptionFile, onClose }) {
   const openChat = () => {
     // On a computer, copy the photo at the same moment, so it's ready to paste in the chat
     const copying = pastable ? copyPhoto(prescriptionFile) : null;
-    window.open(whatsAppLink(orderMessage(order)), "_blank", "noopener");
-    setOpened(true);
+    const tab = window.open(whatsAppLink(orderMessage(order)), "_blank");
+    if (tab) {
+      tab.opener = null; // (safety: WhatsApp's page can't control our website)
+      setOpened(true);
+      setBlocked(false);
+    } else {
+      setBlocked(true); // pop-up blocked → the customer taps the button instead
+    }
     copying?.then(copied);
   };
+
+  // Open WhatsApp automatically as soon as the order is placed
+  useEffect(() => {
+    if (openedOrders.has(order.id)) return;
+    openedOrders.add(order.id);
+    openChat();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order.id]);
 
   const copied = (ok) => (ok ? setPhotoState("copied") : setPasteWorks(false));
 
@@ -70,8 +89,10 @@ export default function OrderSent({ order, prescriptionFile, onClose }) {
             <strong>Send your order</strong>
             <small>
               {opened
-                ? "WhatsApp is open with your order written in. Press Send there."
-                : "Opens WhatsApp with all your order details already written."}
+                ? "WhatsApp opened with your order written in. Press Send there."
+                : blocked
+                  ? "Your browser stopped WhatsApp from opening by itself. Tap the button to open it."
+                  : "Opens WhatsApp with all your order details already written."}
             </small>
             <button type="button" className="btn-whatsapp" onClick={openChat}>
               <MessageCircle size={18} /> {opened ? "Open WhatsApp again" : "Send order on WhatsApp"}
