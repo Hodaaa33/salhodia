@@ -36,7 +36,10 @@ export default function Header({ route, searchQuery, onSearch }) {
       <div className="logo-row-wrap">
         <div className="container logo-row">
           <a href="#/" className="logo-box" aria-label={`${site.name} home`} onClick={() => window.scrollTo(0, 0)}>
-            <span className="logo-mark" aria-hidden="true">+</span>
+            {/* the green pharmacy cross */}
+            <svg className="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M14 3h12a2 2 0 0 1 2 2v9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9v9a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-9H3a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h9V5a2 2 0 0 1 2-2z" />
+            </svg>
             <span>
               <span className="logo-title">{site.name}</span>
               <span className="logo-sub">{site.tagline}</span>
