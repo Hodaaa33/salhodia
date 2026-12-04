@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Bell, BellRing, CircleAlert, CircleCheck, FileText, Minus, Plus, Tag, Trash2, X } from "lucide-react";
+import OrderSent from "./OrderSent.jsx";
 import { products } from "../data/products.js";
 import { useStore } from "../context/StoreContext.jsx";
 import { placeOrder } from "../services/api.js";
@@ -54,24 +55,18 @@ export default function CartDrawer() {
             error={error}
             setError={setError}
             onBack={() => setStep("items")}
-            onDone={(order) => {
-              setPlacedOrder(order);
+            onDone={(order, prescriptionFile) => {
+              setPlacedOrder({ order, prescriptionFile });
               setStep("done");
             }}
           />
         )}
         {drawer === "cart" && step === "done" && placedOrder && (
-          <div className="drawer-body done-box">
-            <CircleCheck size={56} className="done-icon" />
-            <h4>Order {placedOrder.id} received</h4>
-            <p>
-              Our pharmacist will call you on <strong>{placedOrder.customer.phone}</strong> to confirm
-              your order before delivery.
-            </p>
-            <button type="button" className="btn-primary" onClick={() => setDrawer(null)}>
-              Continue shopping
-            </button>
-          </div>
+          <OrderSent
+            order={placedOrder.order}
+            prescriptionFile={placedOrder.prescriptionFile}
+            onClose={() => setDrawer(null)}
+          />
         )}
       </aside>
     </div>
@@ -334,7 +329,13 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
           address: form.address.trim(),
           notes: form.notes.trim(),
         },
-        items: cart.map((i) => ({ productId: i.id, name: i.name, qty: i.qty, priceUsd: i.priceUsd })),
+        items: cart.map((i) => ({
+          productId: i.id,
+          name: i.name,
+          qty: i.qty,
+          priceUsd: i.priceUsd,
+          requiresPrescription: Boolean(i.requiresPrescription),
+        })),
         subtotalUsd: cartTotalUsd,
         promoCode: activePromo?.code || null,
         discountUsd: discount,
@@ -348,9 +349,11 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
         "salhodia_customer",
         JSON.stringify({ fullName: form.fullName.trim(), phone: form.phone.trim(), address: form.address.trim() })
       );
+      // keep the prescription file: it is sent to the pharmacist on WhatsApp next
+      const rxFile = needsRx ? prescription : null;
       clearCart();
       setPrescription(null);
-      onDone(order);
+      onDone(order, rxFile);
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
