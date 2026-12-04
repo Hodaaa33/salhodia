@@ -3804,9 +3804,9 @@ label:focus-within {
 }
 
 .account-perks {
-  list-style: none;
+  list-style: disc;
   margin: 10px 0 14px;
-  padding: 12px 14px;
+  padding: 12px 14px 12px 32px;
   width: 100%;
   box-sizing: border-box;
   border-radius: 12px;
@@ -3818,10 +3818,8 @@ label:focus-within {
   gap: 8px;
 }
 
-.account-perks li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.account-perks li::marker {
+  color: var(--green-700);
 }
 
 .account-box .btn-row {
