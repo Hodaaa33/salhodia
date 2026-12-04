@@ -2353,8 +2353,8 @@ label:focus-within {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  position: sticky;
-  top: 100px; /* just under the header */
+  /* scrolls together with the products (it used to stay fixed on screen,
+     which hid the end of a long Filters list) */
 }
 
 .side-box {
