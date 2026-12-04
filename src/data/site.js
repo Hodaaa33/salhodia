@@ -14,9 +14,6 @@ export const site = {
   phone: "+961 00 000 000",
   email: "contact@example.com",
   address: "Beirut, Lebanon",
-  // New orders are sent to the pharmacist on WhatsApp (country code 961 + number, no "+" or spaces)
-  pharmacistWhatsApp: "96171762892",
-  pharmacistWhatsAppShown: "+961 71 762 892",
   social: {
     facebook: "https://facebook.com",
     instagram: "https://instagram.com",

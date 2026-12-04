@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Bell, BellRing, CircleAlert, CircleCheck, FileText, Minus, Plus, Tag, Trash2, X } from "lucide-react";
-import OrderSent from "./OrderSent.jsx";
+import OrderConfirmed from "./OrderConfirmed.jsx";
 import { products } from "../data/products.js";
 import { useStore } from "../context/StoreContext.jsx";
 import { placeOrder } from "../services/api.js";
@@ -55,18 +55,14 @@ export default function CartDrawer() {
             error={error}
             setError={setError}
             onBack={() => setStep("items")}
-            onDone={(order, prescriptionFile) => {
-              setPlacedOrder({ order, prescriptionFile });
+            onDone={(order) => {
+              setPlacedOrder(order);
               setStep("done");
             }}
           />
         )}
         {drawer === "cart" && step === "done" && placedOrder && (
-          <OrderSent
-            order={placedOrder.order}
-            prescriptionFile={placedOrder.prescriptionFile}
-            onClose={() => setDrawer(null)}
-          />
+          <OrderConfirmed order={placedOrder} onClose={() => setDrawer(null)} />
         )}
       </aside>
     </div>
@@ -349,11 +345,9 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
         "salhodia_customer",
         JSON.stringify({ fullName: form.fullName.trim(), phone: form.phone.trim(), address: form.address.trim() })
       );
-      // keep the prescription file: it is sent to the pharmacist on WhatsApp next
-      const rxFile = needsRx ? prescription : null;
       clearCart();
       setPrescription(null);
-      onDone(order, rxFile);
+      onDone(order);
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {

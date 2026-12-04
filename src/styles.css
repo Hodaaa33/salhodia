@@ -4243,89 +4243,92 @@ label:focus-within {
   box-shadow: 0 2px 6px rgba(10, 122, 95, 0.3);
 }
 
-/* ---- After "Place order": send the order to the pharmacist on WhatsApp ---- */
-.order-sent {
+/* ---- After "Place order": "Your order is confirmed" ---- */
+.order-confirmed {
   gap: 10px;
   justify-content: safe center; /* centred, but never cut off at the top when the panel is short */
 }
-.order-sent > p {
+.order-confirmed .order-number {
   margin: 0;
   font-size: 14px;
 }
-.wa-steps {
-  list-style: none;
-  margin: 8px 0 4px;
-  padding: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-align: left;
+.order-confirmed .order-number strong {
+  color: var(--green-900);
+  letter-spacing: 0.5px;
 }
-.wa-steps li {
-  display: flex;
-  gap: 12px;
-  padding: 14px;
-  border: 1.5px solid var(--border-color);
+.order-summary {
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   background: #fff;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  text-align: left;
+  font-size: 14px;
 }
-.wa-steps li.done {
-  border-color: var(--green-700);
-  background: var(--green-100);
+.order-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
 }
-.wa-steps li > div {
+.order-summary dt {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.order-summary dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.order-summary .grand {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--green-900);
+}
+.order-summary .grand dt {
+  color: var(--green-900);
+}
+.next-title {
+  width: 100%;
+  margin: 8px 0 0;
+  text-align: left;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+.next-steps {
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  flex: 1;
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
 }
-.wa-steps small {
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+.next-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.wa-step-num {
+.next-icon {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--green-700);
-  color: #fff;
-  font-weight: 800;
-  font-size: 14px;
+  background: var(--green-100);
+  color: var(--green-700);
 }
-.btn-whatsapp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 999px;
-  background: #25d366; /* WhatsApp green */
-  color: #fff;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 6px 14px rgba(37, 211, 102, 0.35);
-  transition: transform 0.15s ease, background 0.2s ease;
-}
-.btn-whatsapp:hover {
-  background: #1ebe5b;
-  transform: translateY(-1px);
-}
-.wa-steps .btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
+.order-confirmed .btn-primary {
+  width: 100%;
 }
 
 /* ---- Category page: "Categories ⌄" and "Filters ⌄" open / close ---- */
