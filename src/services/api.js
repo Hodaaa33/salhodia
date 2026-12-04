@@ -293,10 +293,11 @@ export async function cancelStockAlert({ productId, email }) {
 
 /**
  * MEMBERS — demo version until the database is connected.
- * Only the name and email are remembered in this browser; the
- * password is NOT stored or checked yet (passwords must live in the
- * real database, safely hashed). Later these two functions will call
- * the server instead — nothing else in the website has to change.
+ * Accounts are kept in this browser. The password is never saved as
+ * plain text: only a scrambled version (SHA-256 "hash" with a random
+ * "salt") is kept, and sign in checks the typed password against it.
+ * Later these two functions will call the server instead (passwords
+ * then live in the real database) — nothing else has to change.
  */
 const MEMBERS_KEY = "salhodia_members";
 
@@ -308,21 +309,44 @@ function loadMembers() {
   }
 }
 
-export async function register({ fullName, email }) {
+// Turns "salt + password" into a long code that can't be turned back
+async function hashPassword(password, salt) {
+  const bytes = new TextEncoder().encode(`${salt}:${password}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// What the website keeps about the signed-in member (never the password)
+const publicInfo = (m) => ({ fullName: m.fullName, email: m.email });
+
+export async function register({ fullName, email, password }) {
   const clean = String(email || "").trim().toLowerCase();
-  const members = loadMembers();
+  // accounts made before passwords were saved can simply be made again
+  const members = loadMembers().filter((m) => m.passwordHash);
   if (members.some((m) => m.email === clean)) {
     throw new Error("You already have an account with this email. Please sign in.");
   }
-  const member = { fullName: String(fullName || "").trim(), email: clean };
+  const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const member = {
+    fullName: String(fullName || "").trim(),
+    email: clean,
+    salt,
+    passwordHash: await hashPassword(String(password || ""), salt),
+  };
   localStorage.setItem(MEMBERS_KEY, JSON.stringify([...members, member]));
-  return member;
+  return publicInfo(member);
 }
 
-export async function signIn({ email }) {
+export async function signIn({ email, password }) {
   const clean = String(email || "").trim().toLowerCase();
   const member = loadMembers().find((m) => m.email === clean);
   if (!member) throw new Error("No account with this email yet. Please register first — it's free.");
-  return member;
+  if (!member.passwordHash) {
+    throw new Error("This account was made before passwords were saved. Please register again with the same email.");
+  }
+  if ((await hashPassword(String(password || ""), member.salt)) !== member.passwordHash) {
+    throw new Error("Wrong password. Please try again.");
+  }
+  return publicInfo(member);
 }
 
