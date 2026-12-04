@@ -61,7 +61,7 @@ export default function LabTestsPage() {
               <span aria-current="page">Lab Tests</span>
             </nav>
             <h1>Lab Tests</h1>
-            <p>Upload your lab test results as a PDF.</p>
+            <p>Got your lab test results? Send us the PDF and our pharmacist will explain them to you, free.</p>
           </div>
           <span className="page-hero-icon" aria-hidden="true">
             <FlaskConical size={64} strokeWidth={1.5} />
