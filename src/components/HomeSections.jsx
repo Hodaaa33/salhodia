@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { getBrands, getTestimonials } from "../services/api.js";
 import { useData } from "../utils/useData.js";
@@ -164,7 +164,7 @@ export function About() {
       <div className="container about-bottom">
         <div className="about-stats">
           {aboutStats.map((s, i) => (
-            <Stat key={s.label} stat={s} start={visible} delay={300 + i * 120} />
+            <Stat key={s.label} stat={s} delay={300 + i * 250} />
           ))}
         </div>
 
@@ -181,13 +181,25 @@ export function About() {
   );
 }
 
-// One number box under About Us: it appears, then counts up ("0" → "40+")
-function Stat({ stat, start, delay }) {
-  const shown = useCountUp(stat.value, start);
+// One number box under About Us.
+// When the box itself is on the screen, it slides in, then the number
+// counts up from 0 ("0 → 40+", "0 → 250K → 1M+") while a green bar fills
+// under it; at the end the number does a small "pop".
+function Stat({ stat, delay }) {
+  const [ref, visible] = useReveal(0.6);
+  const [start, setStart] = useState(false);
+  useEffect(() => {
+    if (!visible) return;
+    const wait = setTimeout(() => setStart(true), delay); // one box after the other
+    return () => clearTimeout(wait);
+  }, [visible, delay]);
+  const { text, progress, done } = useCountUp(stat.value, start);
+
   return (
-    <div className="reveal" style={{ "--delay": `${delay}ms` }}>
-      <strong>{shown}</strong>
+    <div ref={ref} className={`stat-box reveal ${done && start ? "done" : ""}`} style={{ "--delay": `${delay - 300}ms` }}>
+      <strong aria-label={stat.value}>{text}</strong>
       <span>{stat.label}</span>
+      <i className="stat-bar" aria-hidden="true" style={{ transform: `scaleX(${progress})` }} />
     </div>
   );
 }

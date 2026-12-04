@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 
 // ============================================================
 // "Show when it scrolls into view"
-// Put the returned ref on a section: when at least a little of it is
-// on the screen, `visible` becomes true (only once) and the section
-// gets the class "is-visible". The CSS then plays the animations
-// (fade in, slide up, ...) of the elements marked with class "reveal".
+// Put the returned ref on an element: when enough of it is on the
+// screen, `visible` becomes true (only once). For a section, the CSS
+// then plays the animations (fade in, slide up, ...) of the elements
+// marked with class "reveal".
 // ============================================================
-export function useReveal() {
+export function useReveal(threshold = 0.15) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -23,37 +23,55 @@ export function useReveal() {
           watcher.disconnect(); // play once, not every time you scroll past
         }
       },
-      { threshold: 0.15 }
+      { threshold }
     );
     watcher.observe(el);
     return () => watcher.disconnect();
-  }, []);
+  }, [threshold]);
 
   return [ref, visible];
 }
 
-// A number that counts up from 0 when it appears: "40+" → 0, 1, 2 … 40+
-export function useCountUp(value, start, ms = 1400) {
-  const match = String(value).match(/^(\d+)(.*)$/);
-  const target = match ? Number(match[1]) : 0;
-  const suffix = match ? match[2] : "";
-  const [shown, setShown] = useState(0);
+// "40+" → { target: 40, suffix: "+" }   "1M+" → { target: 1000000, suffix: "+" }
+function readNumber(value) {
+  const m = String(value).match(/^(\d+(?:\.\d+)?)\s*([KM]?)(.*)$/i);
+  if (!m) return null;
+  const times = { k: 1e3, m: 1e6 }[m[2].toLowerCase()] || 1;
+  return { target: Number(m[1]) * times, short: Boolean(m[2]), suffix: m[3] };
+}
+
+// While counting, big numbers are written short: 250K, 700K, 1M
+function writeNumber(n, short) {
+  if (!short) return String(n);
+  if (n >= 999500) return `${+(n / 1e6).toFixed(1)}M`; // (999.6K is written 1M, not "1000K")
+  if (n >= 1e3) return `${Math.round(n / 1e3)}K`;
+  return String(n);
+}
+
+// A number that counts up from 0 when it appears: 0 → 1 → 2 … → 40+
+// Returns { text, progress (0 → 1), done }
+export function useCountUp(value, start, ms = 2000) {
+  const info = readNumber(value);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (!start || !match) return;
+    if (!start || !info) return;
     // people who asked their computer for less motion see the final number at once
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return setShown(target);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return setProgress(1);
     const began = performance.now();
     let frame;
     const step = (now) => {
       const t = Math.min(1, (now - began) / ms);
-      setShown(Math.round(target * (1 - Math.pow(1 - t, 3)))); // fast first, slow at the end
+      setProgress(t);
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [start, target, ms]);
+  }, [start, value, ms]);
 
-  if (!match) return value;
-  return `${start ? shown : 0}${suffix}`;
+  if (!info) return { text: value, progress: 1, done: true };
+  const eased = 1 - Math.pow(1 - progress, 4); // fast at first, slowing down at the end
+  const done = progress >= 1;
+  const n = Math.round(info.target * eased);
+  return { text: done ? value : writeNumber(n, info.short) + (n > 0 ? info.suffix : ""), progress: eased, done };
 }

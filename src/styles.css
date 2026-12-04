@@ -1306,6 +1306,7 @@ label:focus-within {
 }
 
 .about-stats strong {
+  font-variant-numeric: tabular-nums; /* digits keep the same width, so the number doesn't wobble while counting */
   font-family: "Manrope", sans-serif;
   font-size: 32px;
   font-weight: 800;
@@ -2049,6 +2050,34 @@ label:focus-within {
   border-color: var(--green-700);
   box-shadow: var(--shadow-md);
   transition-delay: 0ms;
+}
+
+/* About Us numbers: a green bar fills while counting, then the number "pops" */
+.about-stats .stat-box {
+  position: relative;
+  overflow: hidden;
+}
+.about-stats .stat-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--green-700), #34c38f);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.about-stats .stat-box strong {
+  display: inline-block;
+  transform-origin: left center;
+}
+.about-stats .stat-box.done strong {
+  animation: stat-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes stat-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); color: #34c38f; }
+  100% { transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
