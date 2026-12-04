@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Bell, BellRing, CircleAlert, CircleCheck, FileText, Minus, Plus, Tag, Trash2, X } from "lucide-react";
 import OrderConfirmed from "./OrderConfirmed.jsx";
 import { products } from "../data/products.js";
@@ -297,6 +297,8 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
   const discount = activePromo ? Math.round(cartTotalUsd * activePromo.percent) / 100 : 0;
   const needsRx = cart.some((i) => i.requiresPrescription);
   const { errors, check, onInput } = useFormCheck(CHECKOUT_MESSAGES);
+  const rxRef = useRef(null);
+  const [rxAttention, setRxAttention] = useState(false); // the box flashes once
 
   // Rule 5 — sensible defaults: fill in the details from the last order
   // (saved only in this browser) so customers don't type them again.
@@ -313,6 +315,10 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
     if (!check(e.currentTarget)) return;
     if (needsRx && !prescription) {
       setError("Some items need a prescription. Please upload your ordonnance (photo or PDF) above.");
+      // Rule 3 — feedback: slide to the prescription box and make it flash
+      rxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setRxAttention(false);
+      requestAnimationFrame(() => setRxAttention(true));
       return;
     }
     const form = Object.fromEntries(new FormData(e.currentTarget));
@@ -404,7 +410,11 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
         </fieldset>
 
         {needsRx && (
-          <div className={`rx-note ${prescription ? "ok" : ""}`}>
+          <div
+            ref={rxRef}
+            className={`rx-note ${prescription ? "ok" : ""} ${rxAttention && !prescription ? "attention" : ""}`}
+            onAnimationEnd={() => setRxAttention(false)}
+          >
             <FileText size={16} />
             <span className="rx-note-text">
               {prescription ? `Prescription attached: ${prescription.name}` : "Prescription needed for some items"}

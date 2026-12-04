@@ -34,7 +34,11 @@ export function useFormCheck(messages) {
       if (!first) first = el;
     }
     setErrors(found);
-    first?.focus();
+    if (first) {
+      // slide the wrong field to the middle of the screen, then put the cursor in it
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+      first.focus({ preventScroll: true });
+    }
     return !first;
   };
 

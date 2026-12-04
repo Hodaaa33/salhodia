@@ -1801,6 +1801,15 @@ label:focus-within {
   background: #fff;
 }
 
+/* "Place order" without a prescription: the box flashes so it's easy to spot */
+.rx-note.attention {
+  animation: rx-attention 0.5s ease 2;
+}
+@keyframes rx-attention {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(109, 75, 209, 0); transform: scale(1); }
+  50% { box-shadow: 0 0 0 4px rgba(109, 75, 209, 0.35); transform: scale(1.02); }
+}
+
 .rx-note.ok {
   background: var(--green-50);
   color: var(--green-700);
