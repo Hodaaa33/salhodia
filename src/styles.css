@@ -4031,3 +4031,124 @@ label:focus-within {
   color: var(--green-700);
   font-weight: 700;
 }
+
+/* ---- Prescription panel: medicines read from the photo ---- */
+.rx-finder {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--green-700);
+  background: #fff;
+}
+
+.rx-finder .rx-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+}
+
+.rx-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--green-50);
+  overflow: hidden;
+  margin: 10px 0 6px;
+}
+
+.rx-progress span {
+  display: block;
+  height: 100%;
+  background: var(--green-700);
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.rx-finder-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 16px 0 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #8a5300;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rx-finder-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rx-found {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.rx-found input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 18px;
+  accent-color: var(--green-700);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.rx-found-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+
+.rx-read {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.rx-found select {
+  max-width: 100%;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--text-dark);
+}
+
+.rx-found-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 700;
+  color: var(--green-900);
+}
+
+.rx-found-meta em {
+  font-style: normal;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rx-found-meta em.in { color: var(--green-700); }
+.rx-found-meta em.out { color: #c0392b; }
+
+.rx-add-all {
+  width: 100%;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

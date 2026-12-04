@@ -169,7 +169,7 @@ const brandWords = () =>
   (brandWordSet ||= new Set(simplify(brands.map((b) => b.name).join(" ")).split(/[^a-z0-9]+/)));
 
 // How many letters must change to turn word a into word b (typo distance)
-function typoDistance(a, b) {
+export function typoDistance(a, b) {
   // (counts a change, a missing letter, an extra letter, or two swapped
   //  letters as ONE mistake each)
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);

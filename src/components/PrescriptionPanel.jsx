@@ -6,6 +6,7 @@ import { products } from "../data/products.js";
 import { navigate } from "../utils/router.js";
 import Price from "./Price.jsx";
 import ProductImage from "./ProductImage.jsx";
+import PrescriptionFinder from "./PrescriptionFinder.jsx";
 
 // Every medicine that needs a prescription (same list as the website data)
 const RX_MEDICINES = products.filter((p) => p.requiresPrescription);
@@ -100,6 +101,9 @@ export default function PrescriptionPanel() {
             </div>
           )}
 
+          {/* ---- medicines read from the photo (handwriting) ---- */}
+          <PrescriptionFinder />
+
           {/* ---- already in the cart ---- */}
           <h4 className="rx-section-title">In your cart</h4>
           {inCart.length === 0 ? (
@@ -116,7 +120,7 @@ export default function PrescriptionPanel() {
 
           {/* ---- every medicine that needs a prescription ---- */}
           <h4 className="rx-section-title">Medicines that need a prescription</h4>
-          <p className="rx-muted">Add the medicines written on your prescription.</p>
+          <p className="rx-muted">Missing something? Find it here and add it.</p>
           <label className="rx-search">
             <Search size={16} aria-hidden="true" />
             <input

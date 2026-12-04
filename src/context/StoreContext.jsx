@@ -105,7 +105,7 @@ export function StoreProvider({ children }) {
     const inCart = cart.find((i) => i.id === product.id)?.qty || 0;
     const canAdd = limit ? Math.max(0, Math.min(qty, limit - inCart)) : qty;
     if (canAdd === 0) {
-      showToast(limitMessage(limit));
+      if (!options.quiet) showToast(limitMessage(limit));
       return 0;
     }
     // (the limit is checked again here, on the very latest cart, so even
@@ -130,6 +130,7 @@ export function StoreProvider({ children }) {
       ];
     });
     if (options.onAdded) options.onAdded(canAdd);
+    if (options.quiet) return canAdd; // (the caller shows one message for several medicines)
     const viewCart = { label: "View cart", onClick: () => setDrawer("cart") };
     if (canAdd < qty) {
       showToast(`Added ${canAdd} only — at most ${limit} per order for this medicine`, viewCart);
