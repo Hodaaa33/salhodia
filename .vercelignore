@@ -1,0 +1,5 @@
+# Never upload these to Vercel
+database/.env
+test-photos
+node_modules
+dist
