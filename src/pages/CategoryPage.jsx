@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Percent, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Percent, SlidersHorizontal } from "lucide-react";
+import { CategoriesBox, SideSection } from "../components/SideSection.jsx";
 import { getProducts } from "../services/api.js";
 import { useData } from "../utils/useData.js";
 import { useStore } from "../context/StoreContext.jsx";
 // filters & choices are remembered per page, so "Back" returns to them
 import { useHistoryState } from "../utils/historyState.js";
-import { categories, shopCategories } from "../data/categories.js";
+import { categories } from "../data/categories.js";
 import { brands } from "../data/brands.js";
 import { subcategories } from "../data/subcategories.js";
 import { site } from "../data/site.js";
@@ -67,8 +68,7 @@ export default function CategoryPage({ route }) {
   const [pickedBrands, setPickedBrands] = useHistoryState("pickedBrands", []);
   const [sort, setSort] = useHistoryState("sort", "featured");
   const [filtersOpen, setFiltersOpen] = useState(false); // phones only
-  // the two boxes on the left start closed: click the title (or its arrow) to open the list
-  const [catsShown, setCatsShown] = useState(false);
+  // the boxes on the left start closed: click the title (or its arrow) to open the list
   const [filtersShown, setFiltersShown] = useState(false);
 
   // Brands that actually appear on this page (for the brand filter)
@@ -183,27 +183,7 @@ export default function CategoryPage({ route }) {
       <div className="container listing-layout">
         {/* ---- Left side: categories + filters ---- */}
         <aside className={`listing-sidebar ${filtersOpen ? "open" : ""}`}>
-          <SideSection title="Categories" open={catsShown} onToggle={() => setCatsShown((o) => !o)}>
-            <ul className="side-cats">
-              {shopCategories.map((c) => (
-                <li key={c.id}>
-                  <a
-                    href={`#/category/${c.id}`}
-                    className={route.page === "category" && route.id === c.id ? "active" : ""}
-                  >
-                    <Icon name={c.icon} size={16} />
-                    {c.name}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href="#/offers" className={route.page === "offers" ? "active offers" : "offers"}>
-                  <Percent size={16} />
-                  Offers
-                </a>
-              </li>
-            </ul>
-          </SideSection>
+          <CategoriesBox route={route} />
 
           <SideSection
             title={activeFilters > 0 ? `Filters (${activeFilters})` : "Filters"}
@@ -331,26 +311,5 @@ export default function CategoryPage({ route }) {
         </div>
       </div>
     </section>
-  );
-}
-
-// A box on the left (Categories, Filters): the title with an arrow ⌄.
-// Click it to open or close the list under it. The arrow turns to show
-// which way it is (rule 3 — feedback); "extra" = a button next to the title.
-function SideSection({ title, open, onToggle, extra, children }) {
-  return (
-    <div className={`side-box side-section ${open ? "open" : ""}`}>
-      <div className="side-box-head">
-        <button type="button" className="side-toggle" aria-expanded={open} onClick={onToggle}>
-          <h3>{title}</h3>
-          <ChevronDown size={18} className="side-arrow" aria-hidden="true" />
-        </button>
-        {extra}
-      </div>
-      {/* the list slides open / closed */}
-      <div className="side-body" inert={open ? undefined : ""}>
-        <div>{children}</div>
-      </div>
-    </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { ChevronRight, CircleAlert, FileText, FlaskConical, Lock, Upload, X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
+import { CategoriesBox } from "../components/SideSection.jsx";
 
 const MAX_MB = 10;
 
@@ -46,7 +47,13 @@ export default function LabTestsPage() {
         </div>
       </div>
 
-      <div className="container lab-wrap">
+      {/* Categories on the left, like every other shop page (rule 2 — consistency) */}
+      <div className="container listing-layout lab-layout">
+        <aside className="listing-sidebar">
+          <CategoriesBox route={{ page: "category", id: "lab-tests" }} />
+        </aside>
+
+      <div className="lab-wrap">
         {!member ? (
           /* ---- not signed in ---- */
           <div className="lab-card lab-locked">
@@ -119,6 +126,7 @@ export default function LabTestsPage() {
             )}
           </div>
         )}
+      </div>
       </div>
     </section>
   );
