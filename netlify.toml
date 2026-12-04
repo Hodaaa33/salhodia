@@ -1,0 +1,8 @@
+# Netlify settings: every time a change is uploaded to GitHub,
+# Netlify builds the website with these settings and puts it online.
+[build]
+  command = "npm run build"   # makes the finished website...
+  publish = "dist"            # ...in this folder
+
+[build.environment]
+  NODE_VERSION = "20"
