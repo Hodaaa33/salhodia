@@ -49,7 +49,7 @@ const GENERIC_NAMES = {
 };
 
 // Words that are not medicine names (they appear in many names)
-const NOT_NAMES = new Set(["childrens", "children", "equate", "chemists", "optimal", "digital", "braun", "dose"]);
+const NOT_NAMES = new Set(["childrens", "children", "equate", "chemists", "optimal", "digital", "braun", "dose", "oral"]);
 
 const plain = (text) =>
   String(text || "")
