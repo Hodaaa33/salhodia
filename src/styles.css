@@ -2166,9 +2166,6 @@ label:focus-within {
     margin-left: 4px;
     gap: 16px;
   }
-  .header-currency {
-    display: none;
-  }
   .logo-title {
     font-size: 22px;
   }

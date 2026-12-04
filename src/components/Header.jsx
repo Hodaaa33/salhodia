@@ -152,9 +152,6 @@ export default function Header({ route, searchQuery, onSearch }) {
           </nav>
         </div>
 
-        <button type="button" className="currency-toggle-btn header-currency" onClick={toggleCurrency}>
-          {currency}
-        </button>
       </div>
       )}
     </header>
