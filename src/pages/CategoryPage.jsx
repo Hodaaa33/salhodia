@@ -68,7 +68,7 @@ export default function CategoryPage({ route }) {
   const [pickedBrands, setPickedBrands] = useHistoryState("pickedBrands", []);
   const [sort, setSort] = useHistoryState("sort", "featured");
   const [filtersOpen, setFiltersOpen] = useState(false); // phones only
-  // the boxes on the left start closed: click the title (or its arrow) to open the list
+  // the Filters box starts closed: click its title (or arrow) to open the list
   const [filtersShown, setFiltersShown] = useState(false);
 
   // Brands that actually appear on this page (for the brand filter)

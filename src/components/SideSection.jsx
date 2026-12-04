@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { ChevronDown, Percent } from "lucide-react";
 import { shopCategories } from "../data/categories.js";
 import Icon from "./Icon.jsx";
@@ -24,12 +24,13 @@ export function SideSection({ title, open, onToggle, extra, children }) {
   );
 }
 
-// The "Categories ⌄" box — the same on every page that has a left side
-// (category, brand, offers and Lab Tests pages). Rule 2 — consistency.
+// The "Categories" box — always shown as a list (no arrow), the same on every
+// page that has a left side (category, brand, offers and Lab Tests pages).
+// Rule 2 — consistency.
 export function CategoriesBox({ route }) {
-  const [open, setOpen] = useState(false);
   return (
-    <SideSection title="Categories" open={open} onToggle={() => setOpen((o) => !o)}>
+    <div className="side-box">
+      <h3>Categories</h3>
       <ul className="side-cats">
         {shopCategories.map((c) => (
           <li key={c.id}>
@@ -46,6 +47,6 @@ export function CategoriesBox({ route }) {
           </a>
         </li>
       </ul>
-    </SideSection>
+    </div>
   );
 }
