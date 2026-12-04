@@ -36,6 +36,30 @@ export function linkFor(filter) {
   return "#/";
 }
 
+// Remembers the page you were on just before this one
+let previousHash = null;
+let currentHash = window.location.hash;
+window.addEventListener("hashchange", () => {
+  previousHash = currentHash;
+  currentHash = window.location.hash;
+});
+
+// Same page? ("#/" and "" both mean the home page)
+const samePage = (a, b) => (a || "#/").replace(/^#\/?$/, "#/") === (b || "#/").replace(/^#\/?$/, "#/");
+
+/**
+ * For "go back up" links, e.g. the "Health & Wellness" link on a product.
+ * If you came straight from that page, act like the browser's Back button,
+ * so you land exactly where you were (same scroll place and filters).
+ *   <a href={href} onClick={(e) => backIfCameFrom(e, href)}>
+ */
+export function backIfCameFrom(event, href) {
+  if (previousHash !== null && samePage(previousHash, href)) {
+    event.preventDefault();
+    window.history.back();
+  }
+}
+
 export function navigate(href) {
   window.location.hash = href.replace(/^#/, "");
 }

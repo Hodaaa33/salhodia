@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { getProduct } from "../services/api.js";
 import { useData } from "../utils/useData.js";
+import { backIfCameFrom } from "../utils/router.js";
 import { useStore } from "../context/StoreContext.jsx";
 import { categories } from "../data/categories.js";
 import { subcategories } from "../data/subcategories.js";
@@ -83,9 +84,12 @@ export default function ProductPage({ route }) {
       <div className="container">
         {/* Rule 4 — navigate freely: every step is a link */}
         <nav className="breadcrumb" aria-label="You are here">
-          <a href="#/">Home</a>
+          {/* came from that page? → go back to the same place on it (rule 4 — user control) */}
+          <a href="#/" onClick={(e) => backIfCameFrom(e, "#/")}>Home</a>
           <ChevronRight size={14} />
-          <a href={`#/category/${category?.id}`}>{category?.name}</a>
+          <a href={`#/category/${category?.id}`} onClick={(e) => backIfCameFrom(e, `#/category/${category?.id}`)}>
+            {category?.name}
+          </a>
           {group && (
             <>
               <ChevronRight size={14} />
