@@ -35,6 +35,12 @@ html {
   scroll-padding-top: 140px; /* room for the sticky header */
 }
 
+/* While a side panel (cart, My prescription) or a window (Sign in, Notify me…)
+   is open, the page behind it doesn't scroll: only ONE scrollbar, the panel's */
+html:has(.drawer-backdrop, .modal-backdrop) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   font-family: "DM Sans", Arial, sans-serif;
