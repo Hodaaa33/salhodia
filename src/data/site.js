@@ -26,7 +26,7 @@ export const site = {
 
   // Discount codes typed in the checkout "Discount code" box.
   // membersOnly = the customer must be signed in to use it.
-  promoCodes: [{ code: "SAVE10", percent: 10, membersOnly: true }],
+  promoCodes: [{ code: "SAVE18", percent: 18, membersOnly: true }],
 };
 
 // The 4 boxes under the big banner
@@ -34,7 +34,7 @@ export const benefits = [
   { icon: "CreditCard", title: "Secure Payment", subtitle: "ALL CARDS ACCEPTED" },
   { icon: "Headphones", title: "Online Support", subtitle: "TECHNICAL 24/7" },
   { icon: "Truck", title: "Free Shipping", subtitle: "ON ALL ORDERS" },
-  { icon: "Percent", title: "Members Save 10%", subtitle: "SIGN IN & USE CODE SAVE10" },
+  { icon: "Percent", title: "Members Save 18%", subtitle: "SIGN IN & USE CODE SAVE18" },
 ];
 
 // About Us numbers (sample — replace with your real ones)

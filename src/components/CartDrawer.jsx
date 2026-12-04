@@ -244,7 +244,7 @@ function PromoBox({ promo, onApply }) {
                 apply();
               }
             }}
-            placeholder="e.g. SAVE10"
+            placeholder="e.g. SAVE18"
             aria-label="Discount code"
             autoComplete="off"
           />
@@ -270,7 +270,7 @@ function PromoBox({ promo, onApply }) {
 function CheckoutForm({ onBack, onDone, error, setError }) {
   const { cart, cartTotalUsd, currency, prescription, clearCart, setPrescription, member } = useStore();
   const [busy, setBusy] = useState(false);
-  const [promo, setPromo] = useState(null); // the applied code, e.g. { code: "SAVE10", percent: 10 }
+  const [promo, setPromo] = useState(null); // the applied code, e.g. { code: "SAVE18", percent: 18 }
   // a members-only code stops working if the customer signs out
   const activePromo = promo && (!promo.membersOnly || member) ? promo : null;
   const discount = activePromo ? Math.round(cartTotalUsd * activePromo.percent) / 100 : 0;

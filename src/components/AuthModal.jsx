@@ -81,7 +81,7 @@ export default function AuthModal() {
               <li>
                 <FlaskConical size={15} /> Upload your lab test results (PDF)
               </li>
-              <li>10% off with code SAVE10 at checkout</li>
+              <li>18% off with code SAVE18 at checkout</li>
             </ul>
             <div className="btn-row">
               <a
