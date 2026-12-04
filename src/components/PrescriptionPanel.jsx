@@ -2,22 +2,14 @@ import React from "react";
 import { Check, CircleCheck, FileText, X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { useEscape } from "../utils/useEscape.js";
-import { products } from "../data/products.js";
-import { navigate } from "../utils/router.js";
-import Price from "./Price.jsx";
-import ProductImage from "./ProductImage.jsx";
 import PrescriptionFinder from "./PrescriptionFinder.jsx";
-
-// Every medicine that needs a prescription (same list as the website data)
-const RX_MEDICINES = products.filter((p) => p.requiresPrescription);
 
 // ============================================================
 // "My prescription" panel — opens after uploading a prescription
 // from the floating button (or when clicking it again):
 //   • the attached file (change / remove)
 //   • prescription medicines already in the cart
-//   • every medicine that needs a prescription,
-//     so the customer adds the ones written on their ordonnance
+//   • the medicines read from the photo, to add in one click
 // ============================================================
 export default function PrescriptionPanel() {
   const {
@@ -28,8 +20,6 @@ export default function PrescriptionPanel() {
     pickPrescription,
     showToast,
     cart,
-    addToCart,
-    limitFor,
     setDrawer,
   } = useStore();
   const close = () => setRxPanelOpen(false);
@@ -38,7 +28,6 @@ export default function PrescriptionPanel() {
   if (!rxPanelOpen) return null;
 
   const inCart = cart.filter((i) => i.requiresPrescription);
-  const qtyInCart = (id) => cart.find((i) => i.id === id)?.qty || 0;
 
   return (
     <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
@@ -95,7 +84,7 @@ export default function PrescriptionPanel() {
           {/* ---- already in the cart ---- */}
           <h4 className="rx-section-title">In your cart</h4>
           {inCart.length === 0 ? (
-            <p className="rx-muted">No prescription medicines in your cart yet — add them from the list below.</p>
+            <p className="rx-muted">No prescription medicines in your cart yet.</p>
           ) : (
             <ul className="rx-incart">
               {inCart.map((i) => (
@@ -105,50 +94,6 @@ export default function PrescriptionPanel() {
               ))}
             </ul>
           )}
-
-          {/* ---- every medicine that needs a prescription ---- */}
-          <h4 className="rx-section-title">Medicines that need a prescription</h4>
-          <p className="rx-muted">Missing something? Add it from this list.</p>
-
-          {RX_MEDICINES.map((p) => {
-            const q = qtyInCart(p.id);
-            const limit = limitFor(p.id);
-            const full = limit && q >= limit;
-            return (
-              <div className="line-item rx-line" key={p.id}>
-                <ProductImage product={p} className="line-img" />
-                <div className="line-info">
-                  <button
-                    type="button"
-                    className="rx-name"
-                    onClick={() => {
-                      close();
-                      navigate(`#/product/${p.id}`);
-                    }}
-                  >
-                    {p.name}
-                  </button>
-                  <Price usd={p.priceUsd} className="line-price" />
-                  {limit && <span className="limit-note">Max {limit} per order</span>}
-                </div>
-                {q > 0 ? (
-                  <span className={`rx-added ${full ? "full" : ""}`}>
-                    <Check size={14} /> In cart{q > 1 ? ` × ${q}` : ""}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn-small"
-                    disabled={!prescription || !p.inStock}
-                    title={!prescription ? "Upload your prescription first" : undefined}
-                    onClick={() => addToCart(p)}
-                  >
-                    {p.inStock ? "Add" : "Out of stock"}
-                  </button>
-                )}
-              </div>
-            );
-          })}
         </div>
 
         <div className="drawer-foot">

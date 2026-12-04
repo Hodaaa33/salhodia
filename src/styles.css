@@ -3628,36 +3628,6 @@ label:focus-within {
   color: var(--text-muted);
   font-weight: 700;
 }
-.rx-line {
-  align-items: center;
-}
-.rx-name {
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: left;
-  color: var(--text-dark);
-  cursor: pointer;
-}
-.rx-name:hover {
-  color: var(--green-700);
-  text-decoration: underline;
-}
-.rx-line .limit-note {
-  margin: 0;
-}
-.rx-added {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--green-700);
-  white-space: nowrap;
-}
 
 @media (max-width: 600px) {
   /* phones: shorter text on the floating button */

@@ -50,8 +50,8 @@ export default function PrescriptionFinder() {
   if (state.status === "pdf") {
     return (
       <p className="rx-finder-note">
-        <Info size={16} /> We can only read <strong>photos</strong> of a prescription automatically. For a PDF, find
-        your medicines in the list below.
+        <Info size={16} /> We can only read <strong>photos</strong> of a prescription automatically. For a PDF,
+        please find your medicines with the search bar.
       </p>
     );
   }
@@ -74,7 +74,7 @@ export default function PrescriptionFinder() {
   if (state.status === "failed") {
     return (
       <p className="rx-finder-note">
-        <Info size={16} /> We couldn't read this photo. Please find your medicines in the list below.
+        <Info size={16} /> We couldn't read this photo. Please find your medicines with the search bar.
       </p>
     );
   }
@@ -85,7 +85,7 @@ export default function PrescriptionFinder() {
     return (
       <p className="rx-finder-note">
         <Info size={16} /> We couldn't recognise any medicine names on this photo (handwriting can be hard to read).
-        Please find them in the list below, or try a clearer, well-lit photo.
+        Please try a clearer, well-lit photo, or find them with the search bar.
       </p>
     );
   }
