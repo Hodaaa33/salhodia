@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ChevronRight, Percent, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronRight, Percent, SlidersHorizontal } from "lucide-react";
 import { getProducts } from "../services/api.js";
 import { useData } from "../utils/useData.js";
 import { useStore } from "../context/StoreContext.jsx";
@@ -67,6 +67,9 @@ export default function CategoryPage({ route }) {
   const [pickedBrands, setPickedBrands] = useHistoryState("pickedBrands", []);
   const [sort, setSort] = useHistoryState("sort", "featured");
   const [filtersOpen, setFiltersOpen] = useState(false); // phones only
+  // the two boxes on the left start closed: click the title (or its arrow) to open the list
+  const [catsShown, setCatsShown] = useState(false);
+  const [filtersShown, setFiltersShown] = useState(false);
 
   // Brands that actually appear on this page (for the brand filter)
   const brandsHere = useMemo(() => {
@@ -180,8 +183,7 @@ export default function CategoryPage({ route }) {
       <div className="container listing-layout">
         {/* ---- Left side: categories + filters ---- */}
         <aside className={`listing-sidebar ${filtersOpen ? "open" : ""}`}>
-          <div className="side-box">
-            <h3>Categories</h3>
+          <SideSection title="Categories" open={catsShown} onToggle={() => setCatsShown((o) => !o)}>
             <ul className="side-cats">
               {shopCategories.map((c) => (
                 <li key={c.id}>
@@ -201,17 +203,20 @@ export default function CategoryPage({ route }) {
                 </a>
               </li>
             </ul>
-          </div>
+          </SideSection>
 
-          <div className="side-box">
-            <div className="side-box-head">
-              <h3>Filters</h3>
-              {activeFilters > 0 && (
+          <SideSection
+            title={activeFilters > 0 ? `Filters (${activeFilters})` : "Filters"}
+            open={filtersShown}
+            onToggle={() => setFiltersShown((o) => !o)}
+            extra={
+              activeFilters > 0 && (
                 <button type="button" className="link-btn" onClick={clearFilters}>
                   Clear all
                 </button>
-              )}
-            </div>
+              )
+            }
+          >
 
             {priceMax > priceMin && (
               <>
@@ -263,7 +268,7 @@ export default function CategoryPage({ route }) {
                 ))}
               </>
             )}
-          </div>
+          </SideSection>
         </aside>
 
         {/* ---- Right side: the products ---- */}
@@ -273,7 +278,10 @@ export default function CategoryPage({ route }) {
               type="button"
               className="filters-toggle"
               aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen((o) => !o)}
+              onClick={() => {
+                setFiltersOpen((o) => !o);
+                setFiltersShown(true); // (phones) open straight onto the filters list
+              }}
             >
               <SlidersHorizontal size={16} />
               Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
@@ -323,5 +331,26 @@ export default function CategoryPage({ route }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// A box on the left (Categories, Filters): the title with an arrow ⌄.
+// Click it to open or close the list under it. The arrow turns to show
+// which way it is (rule 3 — feedback); "extra" = a button next to the title.
+function SideSection({ title, open, onToggle, extra, children }) {
+  return (
+    <div className={`side-box side-section ${open ? "open" : ""}`}>
+      <div className="side-box-head">
+        <button type="button" className="side-toggle" aria-expanded={open} onClick={onToggle}>
+          <h3>{title}</h3>
+          <ChevronDown size={18} className="side-arrow" aria-hidden="true" />
+        </button>
+        {extra}
+      </div>
+      {/* the list slides open / closed */}
+      <div className="side-body" inert={open ? undefined : ""}>
+        <div>{children}</div>
+      </div>
+    </div>
   );
 }

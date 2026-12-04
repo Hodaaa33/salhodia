@@ -4321,3 +4321,54 @@ label:focus-within {
   gap: 8px;
   margin-top: 4px;
 }
+
+/* ---- Category page: "Categories ⌄" and "Filters ⌄" open / close ---- */
+.side-section .side-box-head {
+  align-items: center;
+  gap: 8px;
+}
+.side-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--green-900);
+}
+.side-toggle h3 {
+  margin: 0;
+}
+.side-toggle:hover h3,
+.side-toggle:hover .side-arrow {
+  color: var(--green-700);
+}
+.side-arrow {
+  flex-shrink: 0;
+  color: var(--green-900);
+  transition: transform 0.3s ease;
+}
+.side-section.open .side-arrow {
+  transform: rotate(180deg);
+}
+/* the list: height 0 when closed, its full height when open (smooth) */
+.side-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.side-body > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.side-section.open .side-body {
+  grid-template-rows: 1fr;
+}
+.side-section.open .side-body > div {
+  padding-top: 10px;
+}
