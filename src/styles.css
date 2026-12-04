@@ -3628,27 +3628,6 @@ label:focus-within {
   color: var(--text-muted);
   font-weight: 700;
 }
-.rx-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1.5px solid var(--border-color);
-  border-radius: 999px;
-  padding: 8px 14px;
-  color: var(--text-muted);
-}
-.rx-search:focus-within {
-  border-color: var(--green-700);
-  outline: none;
-}
-.rx-search input {
-  flex: 1;
-  border: none;
-  outline: none;
-  font-family: inherit;
-  font-size: 14px;
-  background: transparent;
-}
 .rx-line {
   align-items: center;
 }

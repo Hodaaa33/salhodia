@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Check, CircleCheck, FileText, Search, X } from "lucide-react";
+import React from "react";
+import { Check, CircleCheck, FileText, X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { useEscape } from "../utils/useEscape.js";
 import { products } from "../data/products.js";
@@ -11,18 +11,12 @@ import PrescriptionFinder from "./PrescriptionFinder.jsx";
 // Every medicine that needs a prescription (same list as the website data)
 const RX_MEDICINES = products.filter((p) => p.requiresPrescription);
 
-const simplify = (t) =>
-  String(t || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-
 // ============================================================
 // "My prescription" panel — opens after uploading a prescription
 // from the floating button (or when clicking it again):
 //   • the attached file (change / remove)
 //   • prescription medicines already in the cart
-//   • every medicine that needs a prescription, with a search box,
+//   • every medicine that needs a prescription,
 //     so the customer adds the ones written on their ordonnance
 // ============================================================
 export default function PrescriptionPanel() {
@@ -38,14 +32,8 @@ export default function PrescriptionPanel() {
     limitFor,
     setDrawer,
   } = useStore();
-  const [query, setQuery] = useState("");
   const close = () => setRxPanelOpen(false);
   useEscape(rxPanelOpen, close);
-
-  const shown = useMemo(() => {
-    const words = simplify(query).split(/\s+/).filter(Boolean);
-    return RX_MEDICINES.filter((p) => words.every((w) => simplify(p.name).includes(w)));
-  }, [query]);
 
   if (!rxPanelOpen) return null;
 
@@ -120,21 +108,9 @@ export default function PrescriptionPanel() {
 
           {/* ---- every medicine that needs a prescription ---- */}
           <h4 className="rx-section-title">Medicines that need a prescription</h4>
-          <p className="rx-muted">Missing something? Find it here and add it.</p>
-          <label className="rx-search">
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find a medicine, e.g. Glucophage"
-              aria-label="Find a prescription medicine"
-            />
-          </label>
+          <p className="rx-muted">Missing something? Add it from this list.</p>
 
-          {shown.length === 0 && <p className="rx-muted">No prescription medicine matches “{query}”.</p>}
-
-          {shown.map((p) => {
+          {RX_MEDICINES.map((p) => {
             const q = qtyInCart(p.id);
             const limit = limitFor(p.id);
             const full = limit && q >= limit;
