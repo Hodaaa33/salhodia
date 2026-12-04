@@ -30,8 +30,6 @@ const BY_GROUP = {
 
 // Categories (for everything that is not a medicine)
 const BY_CATEGORY = {
-  "lab-tests":
-    "A laboratory test with sample collection at home. A nurse comes to you at a time that suits you, and the results are sent to you online.",
   healthcare: "A daily health and wellness essential to support your body and your routine.",
   "skin-care":
     "Dermatological skin care chosen by our pharmacists to cleanse, protect and care for your skin. Suitable for daily use.",

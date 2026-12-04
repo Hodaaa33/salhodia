@@ -16,7 +16,7 @@ INSERT INTO store_settings (id, name, tagline, slogan, founded_year, phone, emai
 -- 2. Categories
 INSERT INTO categories (category_id, name, icon, menu_place, description) VALUES
     ('medicine', 'Medicine', 'Pill', 'main', 'Pain relief, allergy, cold & flu and everyday medicines — checked by our licensed pharmacists.'),
-    ('lab-tests', 'Lab Tests', 'TestTube', 'main', 'Book trusted lab tests with home sample collection and get your results online.'),
+    ('lab-tests', 'Lab Tests', 'TestTube', 'main', 'Members upload their lab test results as a PDF.'),
     ('healthcare', 'Health & Wellness', 'HeartPulse', 'dropdown', 'Vitamins, supplements and daily essentials to keep you and your family healthy.'),
     ('body-care', 'Body Care', 'Bath', 'dropdown', 'Gentle cleansers, lotions and creams for healthy, comfortable skin from head to toe.'),
     ('skin-care', 'Skin Care', 'Sparkles', 'dropdown', 'Dermatologist-recommended cleansers, serums and sun protection for every skin type.'),
@@ -116,10 +116,6 @@ INSERT INTO brands (brand_id, name, tagline, logo_path) VALUES
 
 -- 4. Products
 INSERT INTO products (product_id, name, category_id, subcategory_id, brand_id, price_usd, old_price_usd, in_stock, requires_prescription, max_per_order, best_seller_rank, image_path, description) VALUES
-    ('lt-1', 'Complete Blood Count (Home Sample)', 'lab-tests', NULL, NULL, 15, NULL, TRUE, FALSE, NULL, NULL, NULL, 'A laboratory test with sample collection at home. A nurse comes to you at a time that suits you, and the results are sent to you online.'),
-    ('lt-2', 'Vitamin D Level Test', 'lab-tests', NULL, NULL, 25, 35, TRUE, FALSE, NULL, NULL, NULL, 'A laboratory test with sample collection at home. A nurse comes to you at a time that suits you, and the results are sent to you online.'),
-    ('lt-3', 'Thyroid Panel (TSH, T3, T4)', 'lab-tests', NULL, NULL, 30, NULL, TRUE, FALSE, NULL, NULL, NULL, 'A laboratory test with sample collection at home. A nurse comes to you at a time that suits you, and the results are sent to you online.'),
-    ('lt-4', 'Diabetes Check (HbA1c)', 'lab-tests', NULL, NULL, 18, NULL, TRUE, FALSE, NULL, NULL, NULL, 'A laboratory test with sample collection at home. A nurse comes to you at a time that suits you, and the results are sent to you online.'),
     ('sc-1', 'Hydrating Facial Cleanser', 'skin-care', NULL, 'cerave', 13.5, NULL, TRUE, FALSE, NULL, NULL, '/products/hydrating-facial-cleanser.webp', 'Dermatological skin care chosen by our pharmacists to cleanse, protect and care for your skin. Suitable for daily use.'),
     ('sc-2', 'SPF 50+ Sunscreen Fluid', 'skin-care', NULL, 'la-roche-posay', 18.9, 24, TRUE, FALSE, NULL, NULL, '/products/spf-50-sunscreen-fluid.webp', 'Dermatological skin care chosen by our pharmacists to cleanse, protect and care for your skin. Suitable for daily use.'),
     ('sc-3', 'Vitamin C Brightening Serum', 'skin-care', NULL, 'vichy', 21, NULL, TRUE, FALSE, NULL, NULL, '/products/vitamin-c-brightening-serum.webp', 'Dermatological skin care chosen by our pharmacists to cleanse, protect and care for your skin. Suitable for daily use.'),

@@ -8,8 +8,8 @@
 export const categories = [
   { id: "medicine", name: "Medicine", icon: "Pill", inMenu: "main",
     description: "Pain relief, allergy, cold & flu and everyday medicines — checked by our licensed pharmacists." },
-  { id: "lab-tests", name: "Lab Tests", icon: "TestTube", inMenu: "main",
-    description: "Book trusted lab tests with home sample collection and get your results online." },
+  { id: "lab-tests", name: "Lab Tests", icon: "TestTube", inMenu: "main", alwaysShow: true,
+    description: "Members upload their lab test results as a PDF." },
   { id: "healthcare", name: "Health & Wellness", icon: "HeartPulse", inMenu: "dropdown",
     description: "Vitamins, supplements and daily essentials to keep you and your family healthy." },
   { id: "body-care", name: "Body Care", icon: "Bath", inMenu: "dropdown",
@@ -27,7 +27,9 @@ export const categories = [
 ];
 
 // Only the categories that have at least one product — used in the menus,
-// so customers never open an empty page. (A category with no products yet,
-// e.g. Lab Tests, comes back by itself as soon as a product is added to it.)
+// so customers never open an empty page. alwaysShow = a category with its
+// own page instead of products (Lab Tests: the members' PDF upload).
 import { products } from "./products.js";
-export const shopCategories = categories.filter((c) => products.some((p) => p.categoryId === c.id));
+export const shopCategories = categories.filter(
+  (c) => c.alwaysShow || products.some((p) => p.categoryId === c.id)
+);

@@ -13,15 +13,10 @@
 // maxPerOrder          = most packs one order may contain (left out = no limit)
 // subcategoryId        = medicine group (see subcategories.js), null for others
 // image                = path to the photo in /public (e.g. "/products/name.webp");
-//                        "" = no photo (lab tests show a test-tube picture instead)
+//                        "" = no photo (shows a simple picture instead)
 // ============================================================
 
 export const products = [
-  // ---- Lab Tests (services — no product photo, they show the test-tube picture) ----
-  { id: "lt-1", name: "Complete Blood Count (Home Sample)", categoryId: "lab-tests", brandId: null, priceUsd: 15.0, oldPriceUsd: null, inStock: true, requiresPrescription: false, subcategoryId: null, image: "" },
-  { id: "lt-2", name: "Vitamin D Level Test", categoryId: "lab-tests", brandId: null, priceUsd: 25.0, oldPriceUsd: 35.0, inStock: true, requiresPrescription: false, subcategoryId: null, image: "" },
-  { id: "lt-3", name: "Thyroid Panel (TSH, T3, T4)", categoryId: "lab-tests", brandId: null, priceUsd: 30.0, oldPriceUsd: null, inStock: true, requiresPrescription: false, subcategoryId: null, image: "" },
-  { id: "lt-4", name: "Diabetes Check (HbA1c)", categoryId: "lab-tests", brandId: null, priceUsd: 18.0, oldPriceUsd: null, inStock: true, requiresPrescription: false, subcategoryId: null, image: "" },
 
   // ---- Skin Care ----
   { id: "sc-1", name: "Hydrating Facial Cleanser", categoryId: "skin-care", brandId: "cerave", priceUsd: 13.5, oldPriceUsd: null, inStock: true, requiresPrescription: false, subcategoryId: null, image: "/products/hydrating-facial-cleanser.webp" },
