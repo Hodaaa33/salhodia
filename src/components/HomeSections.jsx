@@ -5,6 +5,7 @@ import { useData } from "../utils/useData.js";
 import { aboutPoints, aboutStats, benefits, site } from "../data/site.js";
 import Carousel from "./Carousel.jsx";
 import Icon from "./Icon.jsx";
+import { useCountUp, useReveal } from "../utils/useReveal.js";
 
 // ---------- The 4 boxes under the banner ----------
 // They move sideways nonstop, like a news ticker.
@@ -80,20 +81,27 @@ export function BrandsSection({ onShow }) {
 // ---------- Testimonials ----------
 export function Testimonials() {
   const reviews = useData(getTestimonials);
+  const [ref, visible] = useReveal();
 
   return (
-    <section id="testimonials" className="catalog-section">
+    <section id="testimonials" ref={ref} className={`catalog-section reveal-section ${visible ? "is-visible" : ""}`}>
       <div className="container">
-        <div className="section-top-bar">
+        <div className="section-top-bar reveal">
           <h2>Testimonials</h2>
         </div>
         {reviews && (
           <Carousel label="reviews">
-            {reviews.map((review) => (
-              <article className="review-card" key={review.id}>
+            {reviews.map((review, i) => (
+              // each card appears a little after the one before it
+              <article className="review-card reveal" style={{ "--delay": `${Math.min(i, 5) * 120}ms` }} key={review.id}>
                 <div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} size={14} fill={n <= review.rating ? "currentColor" : "none"} />
+                    <Star
+                      key={n}
+                      size={14}
+                      fill={n <= review.rating ? "currentColor" : "none"}
+                      style={{ "--star": `${n * 80}ms` }}
+                    />
                   ))}
                 </div>
                 <p className="review-text">“{review.text}”</p>
@@ -118,12 +126,17 @@ export function Testimonials() {
 // ---------- About Us ----------
 export function About() {
   const years = new Date().getFullYear() - site.foundedYear;
+  const [ref, visible] = useReveal();
 
   return (
-    <section id="about" className="catalog-section about-section soft-bg">
+    <section
+      id="about"
+      ref={ref}
+      className={`catalog-section about-section soft-bg reveal-section ${visible ? "is-visible" : ""}`}
+    >
       <div className="container about-grid">
-        {/* our pharmacy (photo in public/about.jpg) */}
-        <figure className="about-img-box">
+        {/* our pharmacy (photo in public/about.jpg) — slides in from the left */}
+        <figure className="about-img-box reveal from-left">
           <img
             src="/about.jpg"
             alt="A Salhodia pharmacist helping a customer at the prescriptions and consultation counter"
@@ -132,7 +145,8 @@ export function About() {
           <figcaption className="about-img-caption">Caring for Lebanon since {site.foundedYear}</figcaption>
         </figure>
 
-        <div className="about-text">
+        {/* the text slides in from the right */}
+        <div className="about-text reveal from-right" style={{ "--delay": "150ms" }}>
           <small className="about-eyebrow">Trusted since {site.foundedYear}</small>
           <h2>About Us</h2>
           <p>
@@ -149,17 +163,14 @@ export function About() {
 
       <div className="container about-bottom">
         <div className="about-stats">
-          {aboutStats.map((s) => (
-            <div key={s.label}>
-              <strong>{s.value}</strong>
-              <span>{s.label}</span>
-            </div>
+          {aboutStats.map((s, i) => (
+            <Stat key={s.label} stat={s} start={visible} delay={300 + i * 120} />
           ))}
         </div>
 
         <ul className="about-points">
-          {aboutPoints.map((p) => (
-            <li key={p.text}>
+          {aboutPoints.map((p, i) => (
+            <li key={p.text} className="reveal" style={{ "--delay": `${600 + i * 100}ms` }}>
               <Icon name={p.icon} size={20} />
               <span>{p.text}</span>
             </li>
@@ -167,5 +178,16 @@ export function About() {
         </ul>
       </div>
     </section>
+  );
+}
+
+// One number box under About Us: it appears, then counts up ("0" → "40+")
+function Stat({ stat, start, delay }) {
+  const shown = useCountUp(stat.value, start);
+  return (
+    <div className="reveal" style={{ "--delay": `${delay}ms` }}>
+      <strong>{shown}</strong>
+      <span>{stat.label}</span>
+    </div>
   );
 }
