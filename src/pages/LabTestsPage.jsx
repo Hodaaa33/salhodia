@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { ChevronRight, CircleAlert, FileText, FlaskConical, Lock, Upload, X } from "lucide-react";
+import { ChevronRight, CircleAlert, CircleCheck, FileCheck, FileText, FlaskConical, Loader2, Lock, Mail, Send, Upload, X } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { CategoriesBox } from "../components/SideSection.jsx";
 
@@ -9,12 +9,34 @@ const MAX_MB = 10;
 // LAB TESTS page — a benefit for members only:
 //   not signed in → explains the benefit + Sign in / Register
 //   signed in     → upload a lab test PDF (PDF only, max 10 MB)
+//                   → "Send to pharmacist" → "Received" screen
 // ============================================================
+
+// A short reference number the customer can quote, e.g. LAB-48213
+const newReference = () => "LAB-" + Math.floor(10000 + Math.random() * 90000);
 export default function LabTestsPage() {
   const { member, setAuthOpen } = useStore();
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState("");
   const [dragOver, setDragOver] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(null); // { reference, fileName } once sent
+
+  // Rule 3 — feedback: "Sending…" for a moment, then the "Received" screen
+  const send = () => {
+    setSending(true);
+    setTimeout(() => {
+      setSent({ reference: newReference(), fileName: file.name });
+      setSending(false);
+      setFile(null);
+    }, 900);
+  };
+
+  // Rule 4 — user control: start again with another PDF
+  const uploadAnother = () => {
+    setSent(null);
+    setFileError("");
+  };
   const inputRef = useRef(null);
 
   // Rule 1 — clarity: only PDFs, at most 10 MB, said before it fails
@@ -66,6 +88,40 @@ export default function LabTestsPage() {
               Sign in / Register
             </button>
           </div>
+        ) : sent ? (
+          /* ---- sent: what happens next (rules 1, 3, 5) ---- */
+          <div className="lab-card lab-sent" aria-live="polite">
+            <CircleCheck size={56} className="done-icon" />
+            <h2>Your lab test was sent</h2>
+            <p className="order-number">
+              Reference <strong>{sent.reference}</strong>
+            </p>
+            <p className="lab-sent-file">
+              <FileText size={16} aria-hidden="true" /> {sent.fileName}
+            </p>
+
+            <h5 className="next-title">What happens next</h5>
+            <ol className="next-steps">
+              <li>
+                <span className="next-icon" aria-hidden="true">
+                  <FileCheck size={16} />
+                </span>
+                <span>Our pharmacist reads your results.</span>
+              </li>
+              <li>
+                <span className="next-icon" aria-hidden="true">
+                  <Mail size={16} />
+                </span>
+                <span>
+                  We reply to <strong>{member.email}</strong> within 24 hours.
+                </span>
+              </li>
+            </ol>
+
+            <button type="button" className="btn-small lab-again" onClick={uploadAnother}>
+              <Upload size={16} /> Upload another PDF
+            </button>
+          </div>
         ) : (
           /* ---- upload ---- */
           <div className="lab-card">
@@ -102,10 +158,31 @@ export default function LabTestsPage() {
                   <strong>{file.name}</strong>
                   <span>{(file.size / 1024 / 1024).toFixed(1)} MB · PDF</span>
                 </div>
-                <button type="button" className="link-btn danger" onClick={() => setFile(null)} aria-label="Remove file">
+                <button
+                  type="button"
+                  className="link-btn danger"
+                  onClick={() => setFile(null)}
+                  disabled={sending}
+                  aria-label="Remove file"
+                >
                   <X size={16} /> Remove
                 </button>
               </div>
+            )}
+
+            {/* the next step only appears once a PDF is chosen (rule 5 — less to think) */}
+            {file && (
+              <button type="button" className="btn-primary lab-send" onClick={send} disabled={sending}>
+                {sending ? (
+                  <>
+                    <Loader2 size={18} className="spin" /> Sending…
+                  </>
+                ) : (
+                  <>
+                    <Send size={18} /> Send to pharmacist
+                  </>
+                )}
+              </button>
             )}
 
             <input
