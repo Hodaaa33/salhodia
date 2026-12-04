@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Percent, SlidersHorizontal } from "lucide-react";
 import { CategoriesBox, SideSection } from "../components/SideSection.jsx";
 import { getProducts } from "../services/api.js";
@@ -40,6 +40,11 @@ function pageInfo(route) {
   }
   return null;
 }
+
+// Is the mouse / finger held down right now? (e.g. dragging the price slider)
+let pointerDown = false;
+window.addEventListener("pointerdown", () => (pointerDown = true), true);
+window.addEventListener("pointerup", () => (pointerDown = false), true);
 
 const SORTS = {
   featured: { label: "Featured", fn: () => 0 },
@@ -102,6 +107,37 @@ export default function CategoryPage({ route }) {
       .slice()
       .sort(bestSellersOnly && sort === "featured" ? byRank : SORTS[sort].fn);
   }, [products, bestSellersOnly, group, low, high, onSaleOnly, noRxOnly, pickedBrands, sort]);
+
+  // When a filter or the sort changes, go back up to the start of the products,
+  // so the customer sees the new results straight away (rule 3 — feedback).
+  // It waits until the mouse is let go (price slider) and only moves the page
+  // if the products' top is out of sight. Computers only — on phones the
+  // filters sit above the products.
+  const layoutRef = useRef(null);
+  const firstRun = useRef(true);
+  const filterKey = JSON.stringify([group, priceLow, priceHigh, onSaleOnly, noRxOnly, pickedBrands, sort]);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    const goUp = () => {
+      const box = layoutRef.current;
+      if (pointerDown || !box || !window.matchMedia("(min-width: 901px)").matches) return;
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    let timer = setTimeout(goUp, 350);
+    // still dragging the price slider? wait until the mouse is released
+    const onRelease = () => {
+      clearTimeout(timer);
+      timer = setTimeout(goUp, 150);
+    };
+    window.addEventListener("pointerup", onRelease, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerup", onRelease);
+    };
+  }, [filterKey]);
 
   // Does this page have any product that needs a prescription?
   const hasRxItems = (products || []).some((p) => p.requiresPrescription);
@@ -180,7 +216,7 @@ export default function CategoryPage({ route }) {
         </div>
       </div>
 
-      <div className="container listing-layout">
+      <div className="container listing-layout" ref={layoutRef}>
         {/* ---- Left side: categories + filters ---- */}
         <aside className={`listing-sidebar ${filtersOpen ? "open" : ""}`}>
           <CategoriesBox route={route} />

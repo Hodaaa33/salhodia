@@ -2353,6 +2353,7 @@ label:focus-within {
   gap: 28px;
   align-items: start;
   padding-top: 28px;
+  scroll-margin-top: 80px; /* stop just under the header when scrolling back up */
 }
 
 .listing-sidebar {
