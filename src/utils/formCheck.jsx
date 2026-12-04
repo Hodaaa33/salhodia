@@ -26,7 +26,9 @@ export function useFormCheck(messages) {
       if (!el.name || !messages[el.name]) continue;
       const empty = el.required && !String(el.value).trim();
       const tooShort = !empty && el.minLength > 0 && String(el.value).trim().length < el.minLength;
-      if (!empty && !tooShort && el.validity.valid) continue;
+      // data-match="password" → must be the same as the "password" field
+      const different = !empty && el.dataset.match && el.value !== form.elements[el.dataset.match]?.value;
+      if (!empty && !tooShort && !different && el.validity.valid) continue;
       const m = messages[el.name];
       found[el.name] = typeof m === "string" ? m : empty ? m.empty : m.wrong || m.empty;
       if (!first) first = el;

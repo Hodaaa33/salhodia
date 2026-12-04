@@ -9,6 +9,10 @@ const AUTH_MESSAGES = {
   fullName: "Please write your full name.",
   email: { empty: "Please write your email.", wrong: "This email doesn't look right. Example: name@example.com" },
   password: { empty: "Please write your password.", wrong: "Your password needs at least 8 characters." },
+  confirmPassword: {
+    empty: "Please write your password again.",
+    wrong: "The two passwords are not the same. Please check them.",
+  },
 };
 
 // Sign in / Register window.
@@ -33,6 +37,7 @@ export default function AuthModal() {
   const close = () => {
     setAuthOpen(false);
     setMessage("");
+    setTab("signin"); // next time it opens on "Sign in"
     reset();
   };
 
@@ -138,6 +143,19 @@ export default function AuthModal() {
                 />
                 <FieldError text={errors.password} />
               </label>
+              {tab === "register" && (
+                <label className={errors.confirmPassword ? "has-error" : ""}>
+                  Confirm password
+                  <input
+                    name="confirmPassword"
+                    type="password"
+                    required
+                    data-match="password"
+                    autoComplete="new-password"
+                  />
+                  <FieldError text={errors.confirmPassword} />
+                </label>
+              )}
 
               {message && <p className="form-note">{message}</p>}
 
