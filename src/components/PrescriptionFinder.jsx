@@ -15,7 +15,7 @@ const readings = new Map(); // File → { found, text }
 // Rule 4 — user control: nothing goes in the cart without the click.
 // ============================================================
 export default function PrescriptionFinder() {
-  const { prescription, cart, addToCart, showToast, setDrawer, setRxPanelOpen } = useStore();
+  const { prescription, cart, addToCart, limitFor, showToast, setDrawer, setRxPanelOpen } = useStore();
   const [state, setState] = useState({ status: "idle" }); // idle | reading | done | failed | pdf
   const [choice, setChoice] = useState({}); // row index → chosen product id
   const [ticked, setTicked] = useState({}); // row index → true/false
@@ -93,15 +93,20 @@ export default function PrescriptionFinder() {
   const rows = found.map((f, i) => {
     const product = f.alternatives.find((p) => p.id === choice[i]) || f.product;
     const inCart = cart.find((c) => c.id === product.id)?.qty || 0;
-    return { ...f, i, product, inCart };
+    const limit = limitFor(product.id);
+    // can it still be added? (in stock, and the "max per order" not reached yet)
+    const canAdd = product.inStock && !(limit && inCart >= limit);
+    return { ...f, i, product, inCart, limit, canAdd };
   });
-  // (a medicine already in the cart is not added twice from here)
-  const toAdd = rows.filter((r) => ticked[r.i] && r.product.inStock && r.inCart === 0);
+  // a medicine already in the cart can be added again (one more pack), unless it has reached its limit
+  const toAdd = rows.filter((r) => ticked[r.i] && r.canAdd);
   const allInCart = rows.every((r) => r.inCart > 0 || !r.product.inStock);
 
   const addAll = () => {
     let added = 0;
     for (const r of toAdd) added += addToCart(r.product, 1, { quiet: true }) > 0 ? 1 : 0;
+    // untick them, so the same click doesn't add them twice by mistake (tick again to add one more)
+    setTicked((t) => ({ ...t, ...Object.fromEntries(toAdd.map((r) => [r.i, false])) }));
     showToast(
       added === 1 ? "1 medicine added to your cart" : `${added} medicines added to your cart`,
       {
@@ -125,8 +130,8 @@ export default function PrescriptionFinder() {
         <div className={`rx-found ${ticked[r.i] ? "on" : ""}`} key={r.i}>
           <input
             type="checkbox"
-            checked={Boolean(ticked[r.i]) && r.product.inStock && r.inCart === 0}
-            disabled={!r.product.inStock || r.inCart > 0}
+            checked={Boolean(ticked[r.i]) && r.canAdd}
+            disabled={!r.canAdd}
             onChange={(e) => setTicked((t) => ({ ...t, [r.i]: e.target.checked }))}
             aria-label={`Add ${r.product.name}`}
           />
@@ -155,6 +160,7 @@ export default function PrescriptionFinder() {
                   <CircleCheck size={13} /> In cart{r.inCart > 1 ? ` × ${r.inCart}` : ""}
                 </em>
               )}
+              {r.product.inStock && !r.canAdd && <em className="limit">Max {r.limit} per order</em>}
             </span>
           </div>
         </div>
