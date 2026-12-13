@@ -15,7 +15,7 @@ const NOTIFY_MESSAGES = {
 // Small window: "This item is out of stock — leave your email
 // and we will tell you when it is available again."
 export default function NotifyModal() {
-  const { notifyProduct, setNotifyProduct, savedEmail, confirmStockAlert } = useStore();
+  const { notifyProduct, setNotifyProduct, savedEmail, confirmStockAlert, member } = useStore();
   const [busy, setBusy] = useState(false);
   const { errors, check, onInput, reset } = useFormCheck(NOTIFY_MESSAGES);
 
@@ -73,11 +73,16 @@ export default function NotifyModal() {
               type="email"
               required
               autoFocus
-              defaultValue={savedEmail}
+              // Rule 5 — less to remember: a signed-in member's email is already there
+              defaultValue={member?.email || savedEmail}
               placeholder="name@example.com"
               autoComplete="email"
             />
-            <FieldError text={errors.email} />
+            {errors.email ? (
+              <FieldError text={errors.email} />
+            ) : (
+              member && <span className="field-hint">This is your account email — you can change it.</span>
+            )}
           </label>
           <p className="notify-hint">
             We'll add it to your Notify Me list and send you one email as soon as it's back in stock.

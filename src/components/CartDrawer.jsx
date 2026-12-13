@@ -52,6 +52,8 @@ export default function CartDrawer() {
         {drawer === "cart" && step === "items" && <CartItems onCheckout={() => setStep("checkout")} />}
         {drawer === "cart" && step === "checkout" && (
           <CheckoutForm
+            // signing in / out while it is open refills the form with the right person's details
+            key={store.member?.email || "guest"}
             error={error}
             setError={setError}
             onBack={() => setStep("items")}
@@ -300,15 +302,25 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
   const rxRef = useRef(null);
   const [rxAttention, setRxAttention] = useState(false); // the box flashes once
 
-  // Rule 5 — sensible defaults: fill in the details from the last order
-  // (saved only in this browser) so customers don't type them again.
+  // Rule 5 — less to remember: fill in the details so customers don't type them again.
+  //   • a signed-in member → their name from the account, plus the phone and
+  //     address from THEIR last order (kept per account, so two people sharing
+  //     one computer never see each other's address)
+  //   • a guest → the details from the last guest order in this browser
+  const savedKey = member ? `salhodia_customer_${member.email.toLowerCase()}` : "salhodia_customer";
   const saved = (() => {
     try {
-      return JSON.parse(localStorage.getItem("salhodia_customer")) || null;
+      return JSON.parse(localStorage.getItem(savedKey)) || null;
     } catch {
       return null;
     }
   })();
+  const firstName = member?.fullName.split(" ")[0];
+  const filledHint = member
+    ? saved
+      ? `Signed in as ${firstName} — we filled in your details from your last order. Change anything you need.`
+      : `Signed in as ${firstName} — we filled in your name. Add your phone and address once, we'll remember them.`
+    : saved && "We filled in your details from your last order — change anything you need.";
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -348,7 +360,7 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
         prescriptionFileName: prescription?.name || null,
       });
       localStorage.setItem(
-        "salhodia_customer",
+        savedKey,
         JSON.stringify({ fullName: form.fullName.trim(), phone: form.phone.trim(), address: form.address.trim() })
       );
       clearCart();
@@ -364,10 +376,10 @@ function CheckoutForm({ onBack, onDone, error, setError }) {
   return (
     <form className="form drawer-form" onSubmit={onSubmit} onInput={onInput} noValidate>
       <div className="drawer-body">
-        {saved && <p className="form-hint">We filled in your details from your last order — change anything you need.</p>}
+        {filledHint && <p className="form-hint">{filledHint}</p>}
         <label className={errors.fullName ? "has-error" : ""}>
           Full name
-          <input name="fullName" required autoComplete="name" defaultValue={saved?.fullName || ""} />
+          <input name="fullName" required autoComplete="name" defaultValue={saved?.fullName || member?.fullName || ""} />
           <FieldError text={errors.fullName} />
         </label>
         <label className={errors.phone ? "has-error" : ""}>
